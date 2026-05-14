@@ -1,0 +1,2 @@
+from ai_service.main import app
+

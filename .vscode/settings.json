@@ -1,0 +1,5 @@
+{
+  "java.compile.nullAnalysis.mode": "automatic",
+  "python.defaultInterpreterPath": "C:/Users/rrsha/Downloads/Backend/Backend/AI-SERVICE/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": true
+}

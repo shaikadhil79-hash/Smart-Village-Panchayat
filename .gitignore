@@ -1,0 +1,105 @@
+# =========================
+# Maven
+# =========================
+target/
+**/target/
+
+# =========================
+# Gradle
+# =========================
+build/
+**/build/
+
+# =========================
+# Maven Wrapper
+# =========================
+.mvn/wrapper/maven-wrapper.jar
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# Environment Files
+# =========================
+.env
+
+# =========================
+# Node Modules (Frontend)
+# =========================
+**/node_modules/
+
+# =========================
+# HELP FILE
+# =========================
+HELP.md
+
+# =========================
+# STS / Eclipse
+# =========================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# =========================
+# NetBeans
+# =========================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+
+# PDFs
+*.pdf
+
+# Jar/War
+*.jar
+*.war
+
+# Frontend build
+dist/
+
+# Cache
+.cache/
+
+# Python Virtual Environment
+.venv/
+**/.venv/
+
+# AI Models
+*.safetensors
+*.pt
+*.pth
+
+# Python Cache
+__pycache__/
+*.pyc
