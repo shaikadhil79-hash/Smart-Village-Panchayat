@@ -1,0 +1,51 @@
+.section-header-row {
+  margin-bottom: 0.75rem;
+}
+
+.refreshing-note {
+  color: #66797e;
+  font-size: 0.92rem;
+}
+
+.document-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #ffffff, #fafcfa);
+}
+
+.download-link {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.detail-group {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e7eeea;
+}
+
+.detail-group-title {
+  margin-bottom: 0.6rem;
+  color: var(--portal-accent);
+  font-weight: 800;
+}
+
+.detail-line {
+  margin-bottom: 0.45rem;
+  color: #465b60;
+}
+
+.detail-key {
+  font-weight: 700;
+}
+
+.issue-helper {
+  margin: 0.55rem 0 0.85rem;
+  color: #66797e;
+}

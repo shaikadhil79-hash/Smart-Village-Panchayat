@@ -1,0 +1,40 @@
+{
+  "/api": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/complaint-api": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/complaint-api": ""
+    }
+  },
+  "/certificate-api": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/certificate-api": ""
+    }
+  },
+  "/announcement-api": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/announcement-api": ""
+    }
+  },
+  "/can-api": {
+    "target": "http://localhost:8086",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/can-api": ""
+    }
+  }
+}

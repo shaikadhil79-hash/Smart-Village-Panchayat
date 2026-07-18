@@ -1,0 +1,146 @@
+:host {
+  pointer-events: none;
+  position: fixed;
+  inset: 1rem 1rem auto auto;
+  z-index: 2000;
+}
+
+.toast-container {
+  display: grid;
+  gap: 0.75rem;
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+.toast {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.35rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 4rem;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #172033;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  animation: toast-enter 250ms ease-out;
+}
+
+.toast--closing {
+  animation: toast-exit 200ms ease-in forwards;
+}
+
+.toast__accent {
+  align-self: stretch;
+  background: #2563eb;
+}
+
+.toast__icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.toast__message {
+  margin: 0;
+  padding-block: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.toast__close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toast__close:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #172033;
+}
+
+.toast__progress {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 0.2rem;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.32;
+  transform-origin: left;
+  animation: toast-progress linear forwards;
+}
+
+.toast[data-tone='success'] .toast__accent {
+  background: #16a34a;
+}
+
+.toast[data-tone='success'] .toast__icon {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.toast[data-tone='error'] .toast__accent {
+  background: #dc2626;
+}
+
+.toast[data-tone='error'] .toast__icon {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.toast[data-tone='warning'] .toast__accent {
+  background: #d97706;
+}
+
+.toast[data-tone='warning'] .toast__icon {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.toast[data-tone='info'] .toast__accent {
+  background: #2563eb;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

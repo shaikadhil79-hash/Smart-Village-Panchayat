@@ -1,0 +1,44 @@
+<div class="page">
+  <mat-card class="card">
+    <div class="content">
+      <div class="hero-copy">
+        <div class="eyebrow">Smart Panchayat</div>
+        <h1 class="title">{{ language.text('language.chooseTitle') }}</h1>
+        <p class="subtitle">{{ language.text('language.chooseSubtitle') }}</p>
+      </div>
+
+      <div class="language-grid">
+        <button
+          type="button"
+          class="language-option"
+          *ngFor="let option of languages"
+          [class.active]="language.currentLanguage === option.code && language.hasSelectedLanguage()"
+          (click)="chooseLanguage(option.code)"
+        >
+          <span class="native-name">{{ option.nativeName }}</span>
+          <span class="english-name">{{ option.englishName }}</span>
+        </button>
+      </div>
+
+      <div class="button-group" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="selector-btn selector-btn--primary"
+          [disabled]="!language.hasSelectedLanguage()"
+          (click)="goToLogin()"
+        >
+          {{ language.text('language.continueLogin') }}
+        </button>
+
+        <button
+          type="button"
+          class="selector-btn selector-btn--secondary"
+          [disabled]="!language.hasSelectedLanguage()"
+          (click)="goToRegister()"
+        >
+          {{ language.text('language.continueRegister') }}
+        </button>
+      </div>
+    </div>
+  </mat-card>
+</div>

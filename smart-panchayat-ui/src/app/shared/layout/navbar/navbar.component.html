@@ -1,0 +1,85 @@
+<header
+  class="navbar"
+  [class.navbar--collapsed]="isSidebarCollapsed && !isCompactViewport"
+  [class.navbar--compact]="isCompactViewport"
+  (click)="$event.stopPropagation()"
+>
+  <div class="navbar__title-block">
+    <button type="button" class="navbar__menu-btn" [attr.aria-label]="isCompactViewport ? 'Open navigation menu' : 'Toggle sidebar'" (click)="menuToggle.emit()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div>
+      <div class="navbar__section">{{ pageSection }}</div>
+      <h1 class="navbar__title">{{ pageTitle }}</h1>
+    </div>
+  </div>
+
+  <div class="navbar__actions">
+    <label class="navbar__search">
+      <span class="navbar__search-icon"><mat-icon>search</mat-icon></span>
+      <input type="search" [placeholder]="t('search')" />
+    </label>
+
+    <div class="navbar__primary-actions">
+      <button type="button" class="navbar__action-btn navbar__action-btn--primary primary-btn" (click)="openComplaintArea()">
+        {{ t('openComplaint') }}
+      </button>
+      <button type="button" class="navbar__action-btn navbar__action-btn--secondary secondary-btn" (click)="openCertificateArea()">
+        {{ t('openCertificate') }}
+      </button>
+    </div>
+
+    <div class="navbar__menu">
+      <button type="button" class="navbar__icon-btn" [attr.aria-label]="t('notifications')" (click)="toggleNotifications()">
+        <mat-icon>notifications</mat-icon>
+        @if (unreadCount > 0) {
+          <span class="navbar__counter">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        }
+      </button>
+
+      @if (isNotificationOpen) {
+        <div class="navbar__dropdown navbar__dropdown--notifications">
+          <div class="navbar__dropdown-head">
+            <strong>{{ t('notifications') }}</strong>
+            <span>{{ unreadCount }} {{ t('unread') }}</span>
+          </div>
+
+          @if (notifications.length) {
+            <div class="navbar__notification-list">
+              @for (notification of notifications; track notification.id) {
+                <article class="navbar__notification-item" [class.navbar__notification-item--new]="!notification.read">
+                  <div class="navbar__notification-title">{{ notification.title }}</div>
+                  <div class="navbar__notification-copy">{{ notification.message }}</div>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="navbar__empty">{{ t('noNotifications') }}</div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="navbar__menu">
+      <button type="button" class="navbar__profile" aria-label="Open profile menu" (click)="toggleProfileMenu()">
+        <span class="navbar__profile-mark">{{ session.roleLabel.slice(0, 2).toUpperCase() }}</span>
+        <span class="navbar__profile-copy">
+          <strong>{{ session.userLabel }}</strong>
+          <small>{{ session.roleLabel }}</small>
+        </span>
+      </button>
+
+      @if (isProfileMenuOpen) {
+        <div class="navbar__dropdown navbar__dropdown--profile">
+          <div class="navbar__profile-panel">
+            <strong>{{ session.userLabel }}</strong>
+            <span>{{ session.roleLabel }}</span>
+          </div>
+          <button type="button" class="navbar__logout-btn primary-btn" (click)="logout()">
+            {{ t('logout') }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

@@ -1,0 +1,230 @@
+<app-page-header
+  title="Create Complaint"
+  subtitle="Submit a complaint with location details and an optional supporting image."
+></app-page-header>
+
+<section class="section-card">
+    <div class="action-row">
+      <div>
+        <h2>Complaint Application</h2>
+        <p class="section-subtitle">Refresh clears the current form and restores the map to its default view.</p>
+      </div>
+      <button
+        type="button"
+        class="secondary-btn refresh-icon-btn"
+        (click)="refreshForm()"
+        title="Refresh complaint form"
+        aria-label="Refresh complaint form"
+      >
+        <span aria-hidden="true">&#x21bb;</span>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="page-grid">
+      @if (submitMessage) {
+        <div class="message-box" [ngClass]="submitTone">{{ submitMessage }}</div>
+      }
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            placeholder="Brief title of your complaint"
+            formControlName="title"
+          />
+          @if (titleControl?.invalid && titleControl?.touched) {
+            <p class="field-error">Enter at least 5 characters for the title.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          rows="5"
+          placeholder="Describe the issue in detail"
+          formControlName="description"
+        ></textarea>
+        @if (descriptionControl?.invalid && descriptionControl?.touched) {
+          <p class="field-error">Enter at least 10 characters for the description.</p>
+        }
+      </div>
+
+      <div class="section-card nested-card ai-panel">
+        <div class="action-row">
+          <div>
+            <h3>AI Assist</h3>
+            <p class="section-subtitle">AI analysis starts automatically while you type and you can re-run it anytime.</p>
+          </div>
+          <button
+            type="button"
+            class="secondary-btn ai-action-btn"
+            (click)="analyzeWithAi()"
+            [disabled]="aiAnalyzing"
+            [attr.aria-busy]="aiAnalyzing"
+          >
+            {{ aiAnalyzing ? 'Analyzing...' : 'Reanalyze' }}
+          </button>
+        </div>
+
+        @if (aiAnalyzing || aiStatusMessage) {
+          <div class="ai-status-card" [ngClass]="aiStatusTone">
+            <div class="ai-status-line">
+              @if (aiAnalyzing) {
+                <span class="ai-orbit" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+              }
+              <span class="ai-status-text">{{ aiStatusMessage || 'Analyzing...' }}</span>
+            </div>
+            @if (aiAnalyzing) {
+              <div class="ai-step-list" aria-label="AI analysis progress">
+                @for (step of aiLoadingSteps; track step; let index = $index) {
+                  <div
+                    class="ai-step"
+                    [class.active]="index === aiCurrentStepIndex"
+                    [class.complete]="index < aiCurrentStepIndex"
+                  >
+                    <span class="ai-step-dot" aria-hidden="true"></span>
+                    <span>{{ step }}</span>
+                  </div>
+                }
+              </div>
+              <div class="ai-flow-line" aria-hidden="true"></div>
+              <div class="ai-skeleton-grid" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <p class="helper-text ai-status-helper">AI is optional. You can still submit the complaint while this runs.</p>
+            }
+          </div>
+        }
+
+        @if (aiAnalysis) {
+          <div class="ai-insight-grid">
+            <div class="detail-item ai-category-card">
+              <strong>Detected category</strong>
+              <div class="ai-metric-stack">
+                <span class="ai-category-value">{{ aiSuggestedCategory || '-' }}</span>
+              </div>
+              <div class="ai-action-row">
+                @if (aiSuggestedCategory) {
+                  <button type="button" class="ghost-btn inline-btn" (click)="applyAiCategory()">Use AI Category</button>
+                }
+                <button type="button" class="ghost-btn inline-btn" (click)="enableManualCategoryOverride()">Change Manually</button>
+              </div>
+            </div>
+
+            <div class="detail-item ai-summary-card">
+              <strong>AI Summary</strong>
+              <span>{{ aiDisplaySummary || '-' }}</span>
+            </div>
+
+          </div>
+
+          @if (!aiStatusMessage && (aiAnalysis.partialFallback || aiAnalysis.message)) {
+            <p class="helper-text ai-partial-warning">
+              {{ aiAnalysis.partialFallback ? 'AI analysis completed with limited insights.' : aiAnalysis.message }}
+            </p>
+          }
+        }
+
+        @if (showManualCategoryOverride) {
+          <div class="form-field">
+            <label for="category">Manual Category Override</label>
+            <select id="category" formControlName="category" (change)="onManualCategoryChange()">
+              @for (category of categories; track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="image">Image (optional)</label>
+        <label class="upload-field" for="image">
+          <span class="upload-field__title">{{ selectedFileName || 'Choose supporting image' }}</span>
+          <span class="upload-field__hint">JPG, PNG, or mobile photo evidence</span>
+        </label>
+        <input id="image" class="upload-input" type="file" accept="image/*" (change)="onFileChange($event)" />
+        @if (selectedFileName) {
+          <p class="helper-text">Selected file: {{ selectedFileName }}</p>
+        }
+      </div>
+
+      <div class="section-card nested-card">
+        <div class="action-row">
+          <div>
+            <h3>Location</h3>
+            <p class="section-subtitle">Share coordinates manually, use current location, or pick from the map.</p>
+          </div>
+
+          <button type="button" class="secondary-btn" (click)="useCurrentLocation()" [disabled]="isLocating">
+            {{ isLocating ? 'Fetching...' : 'Use Current Location' }}
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="latitude">Latitude</label>
+            <input id="latitude" type="number" step="any" placeholder="Latitude" formControlName="latitude" (blur)="checkDuplicateWarning()" />
+          </div>
+
+          <div class="form-field">
+            <label for="longitude">Longitude</label>
+            <input id="longitude" type="number" step="any" placeholder="Longitude" formControlName="longitude" (blur)="checkDuplicateWarning()" />
+          </div>
+        </div>
+
+        @if (duplicateCheckPending) {
+          <p class="helper-text duplicate-checking">Checking for similar nearby complaints...</p>
+        }
+
+        @if (locationMessage) {
+          <p class="helper-text">{{ locationMessage }}</p>
+        }
+
+        <div class="form-field">
+          <label for="map-search">Map search</label>
+          <div class="map-search-row">
+            <input
+              id="map-search"
+              type="text"
+              placeholder="Search village, street, landmark or area in your language"
+              [(ngModel)]="mapSearch"
+              [ngModelOptions]="{ standalone: true }"
+              (keyup.enter)="searchMapLocation()"
+            />
+            <button
+              type="button"
+              class="secondary-btn"
+              (click)="searchMapLocation()"
+              [disabled]="isSearchingMap"
+            >
+              {{ isSearchingMap ? 'Searching...' : 'Search Map' }}
+            </button>
+          </div>
+        </div>
+
+        <div #complaintLocationMap id="complaint-location-map" class="map-panel" aria-label="Complaint location map"></div>
+        <p class="helper-text">
+          Search in your own language or click directly on the map to fill latitude and longitude.
+          Browser language: {{ searchLanguageLabel }}
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button class="ghost-btn" type="button" (click)="cancel()">Cancel</button>
+        <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Submitting...' : 'Submit Complaint' }}
+        </button>
+      </div>
+    </form>
+</section>

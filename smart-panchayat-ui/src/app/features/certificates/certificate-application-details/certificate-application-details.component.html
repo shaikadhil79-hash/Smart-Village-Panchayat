@@ -1,0 +1,120 @@
+<app-page-header title="Certificates" subtitle="Detailed view of your certificate application.">
+  <div page-header-actions>
+    <button type="button" class="secondary-btn" (click)="backToApplications()">My Applications</button>
+    <button type="button" class="primary-btn" (click)="goToApplyPage()">Apply Certificate</button>
+  </div>
+</app-page-header>
+
+<div class="page-grid top-gap">
+  @if (message) {
+    <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+  }
+
+  @if (refreshing) {
+    <div class="refreshing-note">Refreshing...</div>
+  }
+
+  @if (loading && !details) {
+    <div class="section-card">
+      <div class="loading-state">Loading application details...</div>
+    </div>
+  } @else if (!details) {
+    <div class="section-card">
+      <div class="empty-state">Application details not found.</div>
+    </div>
+  } @else {
+    <section class="section-card">
+      <h2>Application #{{ details.application.id }}</h2>
+      <div class="detail-grid grid-two">
+        <div class="detail-item progress-card">
+          <strong>Timeline</strong>
+          <div class="progress-timeline">
+            @for (step of getProgressSteps(details.application); track step.label) {
+              <div class="progress-step" [class.is-done]="step.state === 'done'" [class.is-current]="step.state === 'current'">
+                <div class="progress-marker">
+                  <span class="progress-dot"></span>
+                </div>
+                <div class="progress-content">
+                  <div class="progress-title">{{ step.label }}</div>
+                  <div class="progress-date">{{ formatProgressDate(step.date) }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <strong>Application Data</strong>
+          <div class="detail-list">
+            <div><b>ID:</b> #{{ details.application.id }}</div>
+            <div><b>Type:</b> {{ formatCertificateType(details.application.certificateType) }}</div>
+            <div>
+              <b>Status:</b>
+              <span class="status-badge" [ngClass]="getStatusClass(details.application.status)">
+                {{ formatStatus(details.application.status) }}
+              </span>
+            </div>
+            <div><b>Applicant:</b> {{ details.application.applicantName }}</div>
+            <div><b>Aadhaar:</b> {{ details.application.aadhaarNumber || '-' }}</div>
+            <div><b>Certificate Number:</b> {{ details.application.certificateNumber || '-' }}</div>
+            <div><b>Verification Remarks:</b> {{ details.application.verificationRemarks || '-' }}</div>
+            <div><b>Rejection Reason:</b> {{ details.application.rejectionReason || '-' }}</div>
+            <div>
+              <b>Issued Certificate:</b>
+              <button
+                type="button"
+                class="ghost-btn download-link inline-button"
+                (click)="downloadIssuedCertificate($event)"
+                [disabled]="details.application.status !== 'ISSUED' || downloadingIssued"
+              >
+                {{ downloadingIssued ? 'Downloading...' : 'Download' }}
+              </button>
+              @if (details.application.status !== 'ISSUED') {
+                <small class="field-hint">Download is available only after the certificate is issued.</small>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Details</h2>
+      @if (!details.details.length) {
+        <div class="empty-state">No application fields available.</div>
+      } @else {
+        <div class="detail-list">
+          @for (detail of details.details; track detail.id) {
+            <div class="detail-item">
+              <strong>{{ detail.fieldKey }}</strong>
+              <span>{{ detail.fieldValue || '-' }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="section-card">
+      <h2>Documents</h2>
+      @if (!details.documents.length) {
+        <div class="empty-state">No documents uploaded.</div>
+      } @else {
+        <div class="detail-list">
+          @for (document of details.documents; track document.documentType + document.downloadUrl) {
+            <div class="detail-item document-row">
+              <span>{{ document.documentType }}</span>
+              <a
+                class="ghost-btn download-link"
+                [href]="getDownloadUrl(document.downloadUrl)"
+                target="_blank"
+                (click)="downloadDocument($event, document)"
+              >
+                Download
+              </a>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

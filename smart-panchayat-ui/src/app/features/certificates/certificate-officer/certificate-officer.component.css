@@ -1,0 +1,51 @@
+.tab-row {
+  margin-bottom: 16px;
+}
+
+.active-chip {
+  background: #e7f5f0;
+  border-color: #b8e4d4;
+}
+
+.refreshing-note {
+  color: #5f6b7a;
+  font-size: 0.92rem;
+}
+
+.document-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.download-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.top-gap {
+  margin-top: 16px;
+}
+
+.detail-group {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e4edf3;
+}
+
+.detail-group-title {
+  margin-bottom: 8px;
+  color: #173e68;
+  font-weight: 700;
+}
+
+.detail-line {
+  margin-bottom: 8px;
+  color: #35516b;
+}
+
+.detail-key {
+  font-weight: 600;
+}

@@ -1,0 +1,13 @@
+<section class="toast-container" aria-live="polite" aria-label="Notifications">
+  @for (toast of toasts$ | async; track trackToast($index, toast)) {
+    <article class="toast" [class.toast--closing]="toast.closing" [attr.data-tone]="toast.tone" role="status">
+      <div class="toast__accent" aria-hidden="true"></div>
+      <div class="toast__icon" aria-hidden="true">{{ toast.icon }}</div>
+      <p class="toast__message">{{ toast.message }}</p>
+      <button type="button" class="toast__close" (click)="dismiss(toast.id)" aria-label="Dismiss notification">
+        X
+      </button>
+      <div class="toast__progress" [style.animation-duration.ms]="toast.durationMs" aria-hidden="true"></div>
+    </article>
+  }
+</section>

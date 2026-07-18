@@ -1,0 +1,31 @@
+<div class="app-shell">
+  @if (isCompactViewport && isMobileSidebarOpen) {
+    <button type="button" class="app-shell__overlay" aria-label="Close navigation menu" (click)="closeMobileSidebar()"></button>
+  }
+
+  <div class="app-shell__body">
+    <app-sidebar
+      class="sidebar"
+      [currentUrl]="currentUrl"
+      [isCompactViewport]="isCompactViewport"
+      [isCollapsed]="isSidebarCollapsed && !isCompactViewport"
+      [isOpen]="isMobileSidebarOpen || !isCompactViewport"
+      (navigate)="closeMobileSidebar()"
+    />
+
+    <app-navbar
+      class="navbar"
+      [isCompactViewport]="isCompactViewport"
+      [isSidebarCollapsed]="isSidebarCollapsed"
+      (menuToggle)="toggleSidebar()"
+    />
+
+    <main class="app-shell__content main-content" [class.app-shell__content--collapsed]="isSidebarCollapsed && !isCompactViewport">
+      <div class="app-shell__scroll">
+        <div class="app-shell__inner">
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

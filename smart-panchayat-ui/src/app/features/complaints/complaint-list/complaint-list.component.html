@@ -1,0 +1,228 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')"></app-page-header>
+
+<div class="page-grid">
+    <section class="section-card">
+      <div class="toolbar-row">
+        <button type="button" class="primary-btn" (click)="goToCreate()">{{ t('newComplaint') }}</button>
+
+        <button
+          type="button"
+          class="secondary-btn refresh-icon-btn"
+          (click)="loadComplaints()"
+          [disabled]="loading"
+          [attr.title]="t('refreshCitizenComplaints')"
+          [attr.aria-label]="t('refreshCitizenComplaints')"
+        >
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+      </div>
+
+      @if (feedback) {
+        <div class="message-box" [ngClass]="feedbackTone">{{ feedback }}</div>
+      }
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>{{ t('raisedByYou') }}</h2>
+          <p class="section-subtitle">{{ t('raisedByYouCopy') }}</p>
+        </div>
+        <div class="section-actions">
+          <span class="count-badge">{{ raisedComplaints.length }}</span>
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="loadComplaints()"
+            [disabled]="loading"
+            [attr.title]="t('refreshRaised')"
+            [attr.aria-label]="t('refreshRaised')"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+      </div>
+
+      @if (loading && !raisedComplaints.length) {
+        <div class="loading-state">{{ t('loading') }}</div>
+      } @else if (!raisedComplaints.length) {
+        <div class="empty-state">{{ t('noRaised') }}</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t('titleCol') }}</th>
+                <th>{{ t('categoryCol') }}</th>
+                <th>{{ t('statusCol') }}</th>
+                <th>{{ t('wardCol') }}</th>
+                <th>{{ t('createdCol') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (complaint of raisedComplaints; track complaint.id) {
+                <tr
+                  class="clickable-row"
+                  (click)="selectRow(complaint, $index)"
+                  [class.selected-row]="selectedRowId === getRowId(complaint, $index)"
+                >
+                  <td>{{ complaint.title }}</td>
+                  <td>{{ complaint.category || '-' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+                      {{ formatStatus(complaint.status) }}
+                    </span>
+                  </td>
+                  <td>{{ complaint.wardName || complaint.wardId || '-' }}</td>
+                  <td>{{ formatDate(complaint.createdAt) }}</td>
+                  <td>
+                    <button type="button" class="ghost-btn" (click)="$event.stopPropagation(); openComplaint(complaint)">
+                      {{ t('viewDetails') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>{{ t('activeComplaints') }}</h2>
+          <p class="section-subtitle">{{ t('activeComplaintsCopy') }}</p>
+        </div>
+        <div class="section-actions">
+          <span class="count-badge">{{ activeComplaints.length }}</span>
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="loadComplaints()"
+            [disabled]="loading"
+            [attr.title]="t('refreshActive')"
+            [attr.aria-label]="t('refreshActive')"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+      </div>
+
+      @if (loading && !activeComplaints.length) {
+        <div class="loading-state">{{ t('loading') }}</div>
+      } @else if (!activeComplaints.length) {
+        <div class="empty-state">{{ t('noActive') }}</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t('titleCol') }}</th>
+                <th>{{ t('categoryCol') }}</th>
+                <th>{{ t('statusCol') }}</th>
+                <th>{{ t('wardCol') }}</th>
+                <th>{{ t('updatedCol') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (complaint of activeComplaints; track complaint.id) {
+                <tr
+                  class="clickable-row"
+                  (click)="selectRow(complaint, $index)"
+                  [class.selected-row]="selectedRowId === getRowId(complaint, $index)"
+                >
+                  <td>{{ complaint.title }}</td>
+                  <td>{{ complaint.category || '-' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+                      {{ formatStatus(complaint.status) }}
+                    </span>
+                  </td>
+                  <td>{{ complaint.wardName || complaint.wardId || '-' }}</td>
+                  <td>{{ formatDate(complaint.updatedAt || complaint.createdAt) }}</td>
+                  <td>
+                    <button type="button" class="ghost-btn" (click)="$event.stopPropagation(); openComplaint(complaint)">
+                      {{ t('viewDetails') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>{{ t('closedComplaints') }}</h2>
+          <p class="section-subtitle">{{ t('closedComplaintsCopy') }}</p>
+        </div>
+        <div class="section-actions">
+          <span class="count-badge">{{ closedComplaints.length }}</span>
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="loadComplaints()"
+            [disabled]="loading"
+            [attr.title]="t('refreshClosed')"
+            [attr.aria-label]="t('refreshClosed')"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+      </div>
+
+      @if (loading && !closedComplaints.length) {
+        <div class="loading-state">{{ t('loading') }}</div>
+      } @else if (!closedComplaints.length) {
+        <div class="empty-state">{{ t('noClosed') }}</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t('titleCol') }}</th>
+                <th>{{ t('categoryCol') }}</th>
+                <th>{{ t('statusCol') }}</th>
+                <th>{{ t('closedCol') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (complaint of closedComplaints; track complaint.id) {
+                <tr
+                  class="clickable-row"
+                  (click)="selectRow(complaint, $index)"
+                  [class.selected-row]="selectedRowId === getRowId(complaint, $index)"
+                >
+                  <td>{{ complaint.title }}</td>
+                  <td>{{ complaint.category || '-' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+                      {{ formatStatus(complaint.status) }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(complaint.updatedAt || complaint.createdAt) }}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" class="ghost-btn" (click)="$event.stopPropagation(); openComplaint(complaint)">
+                        {{ t('viewDetails') }}
+                      </button>
+                      <button type="button" class="danger-btn small-action-btn" (click)="$event.stopPropagation(); removeClosedComplaint(complaint)">
+                        {{ t('remove') }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+</div>

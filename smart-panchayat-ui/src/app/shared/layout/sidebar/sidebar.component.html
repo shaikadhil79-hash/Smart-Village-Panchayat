@@ -1,0 +1,49 @@
+<aside
+  class="sidebar"
+  [class.sidebar--open]="isOpen"
+  [class.sidebar--compact]="isCompactViewport"
+  [class.sidebar--collapsed]="isCollapsed"
+  (click)="$event.stopPropagation()"
+>
+  <div class="sidebar__top">
+    <div class="sidebar__brand">
+      <div class="sidebar__brand-mark">SP</div>
+      <div class="sidebar__brand-copy">
+        <div class="sidebar__brand-title">{{ t('brand') }}</div>
+        <div class="sidebar__brand-subtitle">{{ t('platform') }}</div>
+      </div>
+    </div>
+
+    <div class="sidebar__groups">
+      @for (group of navGroups; track group.label) {
+        <section class="sidebar__group">
+          <div class="sidebar__group-title">{{ group.label }}</div>
+          <div class="sidebar__nav">
+            @for (item of group.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                class="sidebar__link"
+                [class.sidebar__link--active]="item.active"
+                [attr.title]="item.label"
+                (click)="onNavigate()"
+              >
+                <span class="sidebar__icon">
+                  <mat-icon>{{ item.icon }}</mat-icon>
+                </span>
+                <span class="sidebar__label">{{ item.label }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+
+  <div class="sidebar__profile">
+    <div class="sidebar__profile-mark">{{ session.roleLabel.slice(0, 2).toUpperCase() }}</div>
+    <div class="sidebar__profile-copy">
+      <strong>{{ session.userLabel }}</strong>
+      <span>{{ session.roleLabel }}</span>
+    </div>
+  </div>
+</aside>

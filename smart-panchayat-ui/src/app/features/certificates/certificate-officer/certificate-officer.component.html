@@ -1,0 +1,182 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')"></app-page-header>
+
+<div class="page-grid">
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-label">{{ t('total') }}</div>
+        <div class="stat-value">{{ counts.total }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('pending') }}</div>
+        <div class="stat-value">{{ counts.pending }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('verified') }}</div>
+        <div class="stat-value">{{ counts.verified }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('rejected') }}</div>
+        <div class="stat-value">{{ counts.rejected }}</div>
+      </article>
+    </section>
+
+    @if (message) {
+      <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+    }
+
+    <div class="page-grid grid-two">
+      <section class="section-card">
+        <div class="action-row tab-row">
+          <button
+            type="button"
+            class="ghost-btn"
+            [class.active-chip]="activeTab === 'pending'"
+            (click)="setActiveTab('pending')"
+          >
+            {{ t('pendingTab') }}
+          </button>
+          <button
+            type="button"
+            class="ghost-btn"
+            [class.active-chip]="activeTab === 'assigned'"
+            (click)="setActiveTab('assigned')"
+          >
+            {{ t('assignedTab') }}
+          </button>
+          @if (refreshing) {
+            <span class="refreshing-note">{{ t('refreshing') }}</span>
+          }
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="loadData()"
+            [disabled]="loading"
+            [title]="t('refresh')"
+            [attr.aria-label]="t('refresh')"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+
+        @if (loading && !currentList.length) {
+          <div class="loading-state">{{ t('loading') }}</div>
+        } @else if (!currentList.length) {
+          <div class="empty-state">{{ t('noApplications').replace('{tab}', activeTab === 'pending' ? t('pendingTab') : t('assignedTab')) }}</div>
+        } @else {
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t('type') }}</th>
+                <th>{{ t('status') }}</th>
+                <th>{{ t('applicant') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of currentList; track item.id) {
+                <tr
+                  class="clickable-row"
+                  [class.selected-row]="selectedRowId === (item.id ?? $index)"
+                  (click)="selectRow(item, $index)"
+                >
+                  <td>{{ formatCertificateType(item.certificateType) }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+                      {{ formatStatus(item.status) }}
+                    </span>
+                  </td>
+                  <td>{{ item.applicantName }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="section-card">
+        <h2>{{ t('verificationPanel') }}</h2>
+
+        @if (!selectedCertificate) {
+          <div class="empty-state">{{ t('selectHint') }}</div>
+        } @else {
+          <div class="detail-list">
+            <div class="detail-item">
+              <strong>{{ t('application') }}</strong>
+              <span>{{ t('type') }}: {{ formatCertificateType(selectedCertificate.application.certificateType) }}</span><br />
+              <span>{{ t('applicant') }}: {{ selectedCertificate.application.applicantName }}</span><br />
+              <span>{{ t('status') }}:
+                <span class="status-badge" [ngClass]="getStatusClass(selectedCertificate.application.status)">
+                  {{ formatStatus(selectedCertificate.application.status) }}
+                </span>
+              </span><br />
+              <span>{{ t('assignedOfficer') }}: {{ assignedOfficerName }}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>Workflow Timeline</strong>
+              <div class="workflow-timeline">
+                @for (step of selectedTimeline; track step.step) {
+                  <div
+                    class="workflow-timeline__step"
+                    [class.is-done]="step.state === 'done'"
+                    [class.is-current]="step.state === 'current'"
+                    [class.is-upcoming]="step.state === 'upcoming'"
+                  >
+                    <span class="workflow-timeline__marker">{{ step.state === 'done' ? '✓' : '' }}</span>
+                    <div class="workflow-timeline__content">
+                      <span class="workflow-timeline__label">{{ step.label }}</span>
+                      <span class="workflow-timeline__meta">{{ step.date ? (step.date | date: 'medium') : 'Pending' }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('details') }}</strong>
+              @for (section of getDetailSections(); track section.title) {
+                <div class="detail-group">
+                  <div class="detail-group-title">{{ section.title }}</div>
+                  @for (item of section.items; track item.key) {
+                    <div class="detail-line">
+                      <span class="detail-key">{{ item.label }}:</span>
+                      <span>{{ item.value }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('documents') }}</strong>
+              @for (document of selectedCertificate.documents; track document.documentType + document.downloadUrl) {
+                <div class="document-row">
+                  <span>{{ formatDocumentType(document.documentType) }}</span>
+                  <a
+                    class="ghost-btn download-link"
+                    [href]="getDownloadUrl(document.downloadUrl)"
+                    target="_blank"
+                    (click)="downloadDocument($event, document)"
+                  >
+                    {{ t('download') }}
+                  </a>
+                </div>
+              }
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('verificationRemarks') }}</strong>
+              <textarea [(ngModel)]="remarks" [placeholder]="t('remarksPlaceholder')"></textarea>
+              <div class="form-actions top-gap">
+                <button type="button" class="primary-btn" (click)="verifySelected()" [disabled]="actionLoading">
+                  @if (actionLoading) {
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                  }
+                  {{ actionLoading ? 'Processing...' : t('verifyCertificate') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+    </div>
+</div>

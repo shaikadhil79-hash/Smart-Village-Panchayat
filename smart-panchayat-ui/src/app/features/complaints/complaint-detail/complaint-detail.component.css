@@ -1,0 +1,37 @@
+.nested-card {
+  padding: 16px;
+}
+
+.section-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail-image {
+  width: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.intelligence-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.intelligence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.helper-line {
+  margin-top: 8px;
+  color: #5f778b;
+}
+
+@media (max-width: 720px) {
+  .intelligence-grid {
+    grid-template-columns: 1fr;
+  }
+}

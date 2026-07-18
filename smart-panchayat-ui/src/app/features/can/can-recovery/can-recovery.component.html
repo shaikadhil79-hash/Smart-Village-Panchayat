@@ -1,0 +1,44 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')">
+  <div page-header-actions>
+    <button type="button" class="secondary-btn refresh-icon-btn" (click)="reset()">
+      <span aria-hidden="true">&#x21bb;</span>
+      <span>{{ t('reload') }}</span>
+    </button>
+  </div>
+</app-page-header>
+
+<div class="page-grid">
+    <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+
+    <section class="section-card recovery-card">
+      <div class="section-heading">
+        <div>
+          <h2>{{ t('cardTitle') }}</h2>
+          <p class="section-subtitle">{{ t('cardCopy') }}</p>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="primary-btn" [disabled]="loading" (click)="loadCan()">
+          {{ loading ? 'Loading...' : t('submit') }}
+        </button>
+      </div>
+
+      @if (profile) {
+        <div class="result-grid">
+          <article class="stat-card accent-card">
+            <div class="stat-label">{{ t('canNumber') }}</div>
+            <div class="stat-value">{{ profile.canNumber }}</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">{{ t('applicant') }}</div>
+            <div class="stat-value">{{ profile.applicantName }}</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">{{ t('mobile') }}</div>
+            <div class="stat-value">{{ profile.mobileNumber || '-' }}</div>
+          </article>
+        </div>
+      }
+    </section>
+</div>

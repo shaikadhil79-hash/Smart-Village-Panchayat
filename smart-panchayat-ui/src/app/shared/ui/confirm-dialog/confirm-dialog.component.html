@@ -1,0 +1,41 @@
+<section class="confirm-dialog" [attr.data-tone]="data.tone || 'default'">
+  <div class="confirm-dialog__icon" aria-hidden="true">
+    @switch (data.tone) {
+      @case ('danger') {
+        !
+      }
+      @case ('success') {
+        +
+      }
+      @case ('warning') {
+        ?
+      }
+      @default {
+        i
+      }
+    }
+  </div>
+
+  <div class="confirm-dialog__content">
+    <h2>{{ data.title }}</h2>
+    <p>{{ data.message }}</p>
+  </div>
+
+  <div class="confirm-dialog__actions">
+    <button type="button" class="ghost-btn" (click)="cancel()" [disabled]="isClosing">
+      {{ data.cancelLabel || 'Cancel' }}
+    </button>
+    <button
+      type="button"
+      class="primary-btn"
+      [class.danger-btn]="data.tone === 'danger'"
+      [class.secondary-btn]="data.tone === 'warning'"
+      (click)="confirm()"
+      [disabled]="isClosing"
+      [attr.aria-busy]="isClosing"
+      cdkFocusInitial
+    >
+      {{ data.confirmLabel || 'Confirm' }}
+    </button>
+  </div>
+</section>

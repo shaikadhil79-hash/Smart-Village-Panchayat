@@ -1,0 +1,63 @@
+<app-page-header title="Certificates" subtitle="Track all your certificate applications in one place.">
+  <div page-header-actions>
+    <button type="button" class="primary-btn" (click)="goToApplyPage()">Apply Certificate</button>
+  </div>
+</app-page-header>
+
+<div class="page-grid top-gap">
+  @if (message) {
+    <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+  }
+
+  <section class="section-card">
+    <div class="action-row">
+      <h2>My Applications</h2>
+      @if (refreshing) {
+        <span class="refreshing-note">Refreshing...</span>
+      }
+      <button
+        type="button"
+        class="secondary-btn refresh-icon-btn"
+        (click)="loadApplications()"
+        [disabled]="loading"
+        title="Refresh my applications"
+        aria-label="Refresh my applications"
+      >
+        <span aria-hidden="true">&#x21bb;</span>
+      </button>
+    </div>
+
+    @if (loading && !applications.length) {
+      <div class="loading-state">Loading applications...</div>
+    } @else if (!applications.length) {
+      <div class="empty-state">No certificate applications found.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Applicant</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (application of applications; track application.id) {
+              <tr class="clickable-row" (click)="openApplication(application.id)">
+                <td>#{{ application.id }}</td>
+                <td>{{ formatCertificateType(application.certificateType) }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(application.status)">
+                    {{ formatStatus(application.status) }}
+                  </span>
+                </td>
+                <td>{{ application.applicantName }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

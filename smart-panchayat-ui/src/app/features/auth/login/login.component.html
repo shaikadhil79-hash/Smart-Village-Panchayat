@@ -1,0 +1,60 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <section class="auth-left">
+      <div class="auth-left-content">
+        <span class="auth-kicker">Digital Public Services</span>
+        <h1>Smart Panchayat Portal / ஸ்மார்ட் பஞ்சாயத்து தளம்</h1>
+        <p>
+          Secure access to Smart Panchayat complaints, certificates, announcements, and governance workflows.
+        </p>
+        <div class="auth-tags">
+          <span>Complaint tracking / புகார் கண்காணிப்பு</span>
+          <span>Certificate workflows / சான்றிதழ் செயல்முறை</span>
+          <span>Ward-level updates / வார்டு அறிவிப்புகள்</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-right">
+      <div class="auth-panel">
+        <div class="auth-header">
+          <div class="auth-header-copy">
+            <div class="eyebrow">Welcome back</div>
+            <div class="auth-title">Login / உள்நுழைவு</div>
+          </div>
+
+          <div class="language-link">
+            <a routerLink="/choose-language">{{ language.text('language.change') }}</a>
+          </div>
+        </div>
+
+        <p class="auth-subtext">Use your registered credentials to continue.</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+          <div class="field-stack">
+            <mat-form-field appearance="outline" class="full-width compact-field">
+              <mat-label>{{ language.text('auth.login.phoneOrEmail') }}</mat-label>
+              <input matInput formControlName="phoneOrEmail" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width compact-field">
+              <mat-label>{{ language.text('auth.login.password') }}</mat-label>
+              <input matInput type="password" formControlName="password" />
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button mat-raised-button type="submit" class="auth-btn primary-btn" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Signing in...' : language.text('auth.login.button') }}
+            </button>
+          </div>
+        </form>
+
+        <div class="link">
+          {{ language.text('auth.login.noAccount') }}
+          <a routerLink="/register">{{ language.text('auth.register.button') }}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

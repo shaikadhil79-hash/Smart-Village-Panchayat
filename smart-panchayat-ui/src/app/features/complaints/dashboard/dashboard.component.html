@@ -1,0 +1,220 @@
+<div class="dashboard">
+  @if (message) {
+    <div class="dashboard__message dashboard__message--error">{{ message }}</div>
+  }
+
+  @if (loading) {
+    <section class="dashboard__loading">
+      {{ t('loadingDashboard') }}
+    </section>
+  }
+
+  <section class="dashboard__section full-width">
+    <div class="dashboard__section-head">
+      <div>
+        <h2>{{ t('complaintsSystem') }}</h2>
+      </div>
+      <button type="button" class="dashboard__link-btn" (click)="refreshComplaintOverview()" [disabled]="loading">
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="dashboard__stats-row">
+      @for (card of dashboardStatCards; track card.label) {
+        <button type="button" class="dashboard__stat-card" (click)="card.action()">
+          <span class="dashboard__stat-label">{{ card.label }}</span>
+          <strong class="dashboard__stat-value">{{ card.value }}</strong>
+          <span class="dashboard__stat-hint">{{ card.hint }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('recentComplaints') }}</h2>
+        </div>
+        <button type="button" class="dashboard__link-btn" (click)="openComplaintArea()">View all</button>
+      </div>
+
+      @if (recentComplaints.length) {
+        <div class="dashboard__table-wrap">
+          <table class="dashboard__table">
+            <thead>
+              <tr>
+                <th>{{ t('title') }}</th>
+                <th>{{ t('category') }}</th>
+                <th>{{ t('status') }}</th>
+                <th>{{ t('ward') }}</th>
+                <th>{{ t('date') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (complaint of recentComplaints; track complaint.id) {
+                <tr class="clickable-row" (click)="selectRow(complaint, 'complaint', $index)" [class.selected-row]="selectedRowId === 'complaint-' + getRowId(complaint, $index)">
+                  <td>{{ complaint.title }}</td>
+                  <td>{{ complaint.category || t('generalComplaint') }}</td>
+                  <td>
+                    <span class="dashboard__badge" [ngClass]="getStatusClass(complaint.status)">
+                      {{ formatStatus(complaint.status) }}
+                    </span>
+                  </td>
+                  <td>{{ complaint.wardName || complaint.wardId || '-' }}</td>
+                  <td>{{ formatDate(complaint.updatedAt || complaint.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="dashboard__empty">{{ t('noRecentComplaints') }}</div>
+      }
+    </section>
+
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('recentCertificates') }}</h2>
+        </div>
+        <button type="button" class="dashboard__link-btn" (click)="openCertificateArea()">View all</button>
+      </div>
+
+      @if (recentCertificates.length) {
+        <div class="dashboard__table-wrap">
+          <table class="dashboard__table">
+            <thead>
+              <tr>
+                <th>{{ t('applicant') }}</th>
+                <th>{{ t('certificate') }}</th>
+                <th>{{ t('status') }}</th>
+                <th>{{ t('ward') }}</th>
+                <th>{{ t('date') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (certificate of recentCertificates; track certificate.id) {
+                <tr class="clickable-row" (click)="selectRow(certificate, 'certificate', $index)" [class.selected-row]="selectedRowId === 'certificate-' + getRowId(certificate, $index)">
+                  <td>{{ certificate.applicantName }}</td>
+                  <td>{{ formatCertificateType(certificate.certificateType) }}</td>
+                  <td>
+                    <span class="dashboard__badge" [ngClass]="getStatusClass(certificate.status)">
+                      {{ formatStatus(certificate.status) }}
+                    </span>
+                  </td>
+                  <td>{{ certificate.wardId || '-' }}</td>
+                  <td>{{ formatDate(
+                    certificate.approvedDate ||
+                    certificate.verifiedDate ||
+                    certificate.managerReviewedDate ||
+                    certificate.appliedDate
+                  ) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="dashboard__empty">{{ t('noRecentCertificates') }}</div>
+      }
+    </section>
+
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('complaintIntelligence') }}</h2>
+        </div>
+        <button type="button" class="dashboard__link-btn" (click)="openComplaintArea()">View all</button>
+      </div>
+
+      <div class="dashboard__mini-grid">
+        @for (card of complaintIntelligenceCards; track card.label) {
+          <button type="button" class="dashboard__mini-card" (click)="openComplaintArea()">
+            <span class="dashboard__mini-label">{{ card.label }}</span>
+            <strong class="dashboard__mini-value">{{ card.value }}</strong>
+            <span class="dashboard__mini-hint">{{ card.hint }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('certificateOverview') }}</h2>
+        </div>
+        <button type="button" class="dashboard__link-btn" (click)="openCertificateArea()">View all</button>
+      </div>
+
+      <div class="dashboard__mini-grid">
+        @for (card of certificateOverviewCards; track card.label) {
+          <button type="button" class="dashboard__mini-card" (click)="openCertificateArea()">
+            <span class="dashboard__mini-label">{{ card.label }}</span>
+            <strong class="dashboard__mini-value">{{ card.value }}</strong>
+            <span class="dashboard__mini-hint">{{ card.hint }}</span>
+          </button>
+        }
+      </div>
+
+      @if (citizenDashboardMessage) {
+        <div class="dashboard__message dashboard__message--info">{{ citizenDashboardMessage }}</div>
+      }
+    </section>
+
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('complaintsPerWard') }}</h2>
+        </div>
+      </div>
+
+      @if (complaintWardChart.length) {
+        <div class="dashboard__bar-chart">
+          @for (item of complaintWardChart; track item.label) {
+            <div class="dashboard__bar-row">
+              <div class="dashboard__bar-meta">
+                <span>{{ item.label }}</span>
+                <strong>{{ item.count }}</strong>
+              </div>
+              <div class="dashboard__bar-track">
+                <div class="dashboard__bar-fill" [style.width]="item.value"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="dashboard__empty">{{ t('noWardData') }}</div>
+      }
+    </section>
+
+    <section class="dashboard__section">
+      <div class="dashboard__section-head">
+        <div>
+          <h2>{{ t('statusDistribution') }}</h2>
+        </div>
+      </div>
+
+      <div class="dashboard__pie-layout">
+        <div class="dashboard__pie" [style.background]="complaintStatusChart.gradient">
+          <div class="dashboard__pie-center">
+            <strong>{{ complaintStatusChart.total }}</strong>
+            <span>{{ t('total') }}</span>
+          </div>
+        </div>
+
+        <div class="dashboard__legend">
+          @for (item of complaintStatusChart.items; track item.label) {
+            <div class="dashboard__legend-item">
+              <span class="dashboard__legend-marker">
+                <span class="dashboard__legend-dot" [style.background]="item.color"></span>
+                <span>{{ item.label }}</span>
+              </span>
+              <strong>{{ item.percent }}%</strong>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

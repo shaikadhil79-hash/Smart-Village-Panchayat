@@ -1,0 +1,51 @@
+.announcement-hero {
+  margin-bottom: 22px;
+  background: linear-gradient(135deg, var(--brand-50) 0%, var(--brand-100) 100%);
+}
+
+.announcement-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.announcement-card {
+  display: grid;
+  gap: 12px;
+}
+
+.announcement-audience {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(var(--brand-rgb), 0.1);
+  color: var(--brand-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.announcement-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.announcement-card h3,
+.announcement-card p {
+  margin: 0;
+}
+
+.announcement-card p {
+  color: var(--text-soft);
+}
+
+.announcement-content {
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-50);
+  color: var(--text-soft);
+  white-space: pre-line;
+}

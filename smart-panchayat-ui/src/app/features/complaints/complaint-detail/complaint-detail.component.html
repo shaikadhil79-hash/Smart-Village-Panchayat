@@ -1,0 +1,191 @@
+<app-page-header
+  title="Complaint Details"
+  subtitle="Review complaint information, supporting image, and full status history."
+></app-page-header>
+
+<section class="section-card">
+    <div class="action-row">
+      <h2>Complaint Snapshot</h2>
+      <button
+        type="button"
+        class="secondary-btn refresh-icon-btn"
+        (click)="refreshComplaint()"
+        title="Refresh complaint details"
+        aria-label="Refresh complaint details"
+      >
+        <span aria-hidden="true">&#x21bb;</span>
+      </button>
+    </div>
+
+    @if (complaint) {
+      @if (loading) {
+        <div class="loading-state">Loading complaint details...</div>
+      }
+
+      <div class="page-grid grid-two">
+        <div class="page-grid">
+          <div class="section-card nested-card intelligence-panel">
+            <h3>Complaint Intelligence</h3>
+            <div class="intelligence-grid">
+              <div class="detail-item">
+                <strong>SLA State</strong>
+                <span>{{ slaStateLabel }}</span>
+                <span>Deadline: {{ slaDeadlineLabel }}</span>
+              </div>
+
+              <div class="detail-item">
+                <strong>Hotspot Ward</strong>
+                <span>{{ hotspotWardName }}</span>
+                <span>{{ hotspotWardCount }} active complaints</span>
+                @if (isHotspotWardComplaint) {
+                  <span class="status-badge status-progress">This complaint belongs to the current hotspot ward.</span>
+                }
+              </div>
+
+              <div class="detail-item">
+                <strong>AI Category Intelligence</strong>
+                <span>Final Category: {{ complaint.category || '-' }}</span>
+                <span>Predicted: {{ complaint.aiPredictedCategory || '-' }}</span>
+                <span>Confidence: {{ aiConfidenceLabel }}</span>
+                <span>Source: {{ complaint.categorySource || 'USER' }}</span>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <strong>AI Summary</strong>
+              <span>{{ complaint.aiSummary || 'AI summary not available for this complaint.' }}</span>
+            </div>
+
+            @if (duplicateWarningVisible) {
+              <div class="message-box info">
+                <strong>Duplicate warning</strong>
+                <div>{{ duplicateInsight?.nearbyMatchCount }} similar complaint(s) found nearby in the same category.</div>
+                @for (item of duplicateInsight?.nearbyMatches ?? []; track item.id) {
+                  <div class="helper-line">{{ item.title }} - {{ item.status.replaceAll('_', ' ') }}</div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="detail-item">
+            <strong>{{ title }}</strong>
+            <span>{{ description }}</span>
+          </div>
+
+          <div class="detail-item">
+            <strong>Status</strong>
+            <span class="status-badge" [ngClass]="getStatusClass(complaint.status || 'RAISED')">
+              {{ statusLabel }}
+            </span>
+          </div>
+
+          <div class="detail-item">
+            <strong>Workflow Timeline</strong>
+            <div class="workflow-timeline">
+              @for (step of timeline; track step.step) {
+                <div
+                  class="workflow-timeline__step"
+                  [class.is-done]="step.state === 'done'"
+                  [class.is-current]="step.state === 'current'"
+                  [class.is-upcoming]="step.state === 'upcoming'"
+                >
+                  <span class="workflow-timeline__marker">{{ step.state === 'done' ? '✓' : '' }}</span>
+                  <div class="workflow-timeline__content">
+                    <span class="workflow-timeline__label">{{ step.label }}</span>
+                    <span class="workflow-timeline__meta">{{ step.date ? (step.date | date: 'medium') : 'Pending' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <strong>Complaint Meta</strong>
+            <span>Category: {{ category }}</span><br />
+            <span>Created: {{ createdAtLabel }}</span><br />
+            <span>Ward: {{ complaint.wardName || complaint.wardId || '-' }}</span><br />
+            <span>Village: {{ complaint.villageName || complaint.villageId || '-' }}</span><br />
+            <span>Panchayat: {{ complaint.panchayatName || '-' }}</span><br />
+            <span>District: {{ complaint.districtName || '-' }}</span><br />
+            <span>Officer: {{ complaint.assignedOfficerId || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <strong>Location</strong>
+            <span>{{ locationLabel }}</span><br />
+            @if (hasValidCoordinates) {
+              <span>Latitude: {{ latitude?.toFixed(6) }}, Longitude: {{ longitude?.toFixed(6) }}</span>
+            } @else {
+              <span>Map coordinates are not available.</span>
+            }
+          </div>
+        </div>
+
+        <div class="page-grid">
+          <div class="section-card nested-card">
+            <h3>Image</h3>
+            @if (imageUrl) {
+              <img class="detail-image" [src]="imageUrl" [alt]="title" (error)="onImageError()" />
+            } @else {
+              <div class="empty-state">No complaint image available.</div>
+            }
+          </div>
+
+          <div class="section-card nested-card">
+            <h3>Map</h3>
+            @if (hasValidCoordinates) {
+              <div id="complaint-detail-map" class="map-panel" aria-label="Complaint location map"></div>
+            } @else {
+              <div class="empty-state">Location map not available.</div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">Complaint details are not available right now.</div>
+    }
+  </section>
+
+  <section class="section-card">
+    <div class="action-row">
+      <h2>Complaint History</h2>
+      <div class="section-actions">
+        <button
+          type="button"
+          class="secondary-btn refresh-icon-btn"
+          (click)="refreshComplaint()"
+          title="Refresh complaint history"
+          aria-label="Refresh complaint history"
+        >
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+        <button type="button" class="ghost-btn" (click)="back()">Back to Complaints</button>
+      </div>
+    </div>
+
+    @if (historyLoading) {
+      <div class="loading-state">Loading complaint history...</div>
+    } @else if (!history.length) {
+      <div class="empty-state">No history entries are available for this complaint yet.</div>
+    } @else {
+      <div class="history-list">
+        @for (item of history; track item.id) {
+          <div class="detail-item">
+            <strong>{{ item.newStatus.replaceAll('_', ' ') }}</strong>
+            <span>
+              {{ item.changedAt | date: 'medium' }}
+              @if (item.changedBy) {
+                by user #{{ item.changedBy }}
+              }
+            </span>
+            @if (item.oldStatus) {
+              <span>From: {{ item.oldStatus.replaceAll('_', ' ') }}</span>
+            }
+            @if (item.remarks) {
+              <span>Remarks: {{ item.remarks }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
+</section>

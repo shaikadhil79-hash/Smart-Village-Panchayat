@@ -1,0 +1,1384 @@
+<app-page-header title="Certificates" subtitle="Apply for a new certificate."></app-page-header>
+
+<div class="page-grid">
+    @if (false) {
+    <section class="section-card">
+      <div class="action-row">
+        <h2>{{ t('certificateOverview') }}</h2>
+        <button
+          type="button"
+          class="secondary-btn refresh-icon-btn"
+          (click)="refreshCertificates()"
+          [disabled]="loading"
+          [attr.title]="t('refreshCertificateOverview')"
+          [attr.aria-label]="t('refreshCertificateOverview')"
+        >
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+      </div>
+
+      <div class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-label">{{ t('total') }}</div>
+        <div class="stat-value">{{ counts.total }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('pending') }}</div>
+        <div class="stat-value">{{ counts.pending }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('verified') }}</div>
+        <div class="stat-value">{{ counts.verified }}</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">{{ t('approved') }}</div>
+        <div class="stat-value">{{ counts.approved }}</div>
+      </article>
+      </div>
+    </section>
+    }
+
+    @if (message) {
+      <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+    }
+
+    <div class="page-grid grid-two" [class.stack-layout]="selectedType === 'INCOME' || selectedType === 'BIRTH' || selectedType === 'COMMUNITY'">
+      <section class="section-card" [class.wide-form-card]="selectedType === 'INCOME' || selectedType === 'BIRTH' || selectedType === 'COMMUNITY'">
+        <h2>{{ t('applyForCertificate') }}</h2>
+
+        <div class="type-buttons" aria-label="Certificate type selection">
+          @for (type of certificateTypes; track type) {
+            <button
+              type="button"
+              class="type-select-btn"
+              [class.is-selected]="selectedType === type"
+              [attr.aria-pressed]="selectedType === type"
+              (click)="selectedType = type"
+            >
+              {{ formatCertificateType(type) }}
+            </button>
+          }
+        </div>
+
+        <form [formGroup]="currentForm" class="page-grid" (ngSubmit)="submitApplication()">
+          @if (submitting) {
+            <div class="submit-status">
+              <div class="submit-status-text">{{ submitStage || t('submittingApplication') }}</div>
+              <div class="submit-progress-track">
+                <div class="submit-progress-bar" [style.width.%]="submitProgress || 12"></div>
+              </div>
+            </div>
+          }
+
+          <div class="form-grid">
+            @if (selectedType === 'BIRTH') {
+              <div class="official-form full-span">
+                <section class="official-section">
+                  <div class="official-title">Legal Information / பிறப்பு சட்டத் தகவல்கள்</div>
+                  <div class="official-subtitle">General Information</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Applicant Name</label>
+                      <input formControlName="applicantName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar Number</label>
+                      <input formControlName="aadhaarNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>State / UT where birth occurred</label>
+                      <select formControlName="stateOfOccurrence">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Date of Reporting</label>
+                      <input type="date" formControlName="reportingDate" />
+                    </div>
+                    <div class="form-field">
+                      <label>Primary Language</label>
+                      <select formControlName="primaryLanguage">
+                        @for (option of languageOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Secondary Language</label>
+                      <select formControlName="secondaryLanguage">
+                        @for (option of languageOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Child's Information / குழந்தை தகவல்கள்</div>
+                  <div class="official-subtitle">Birth Event Details</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Date of Birth</label>
+                      <input type="date" formControlName="dateOfBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Confirm Date of Birth</label>
+                      <input type="date" formControlName="confirmDateOfBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Time of Birth</label>
+                      <input type="time" formControlName="timeOfBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Sex</label>
+                      <select formControlName="gender">
+                        <option value="">Select sex</option>
+                        @for (option of genderOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar / EID Type</label>
+                      <select formControlName="childIdType">
+                        @for (option of childIdOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <label class="checkbox-line birth-checkbox full-span">
+                      <input type="checkbox" formControlName="childNotNamed" />
+                      Child not named
+                    </label>
+                    <div class="form-field">
+                      <label>Child First Name</label>
+                      <input formControlName="childFirstName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Child Middle Name</label>
+                      <input formControlName="childMiddleName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Child Last Name</label>
+                      <input formControlName="childLastName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Confirm Child First Name</label>
+                      <input formControlName="confirmChildFirstName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Confirm Child Middle Name</label>
+                      <input formControlName="confirmChildMiddleName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Confirm Child Last Name</label>
+                      <input formControlName="confirmChildLastName" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Father's Information / தந்தை தகவல்கள்</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>First Name</label>
+                      <input formControlName="fatherFirstName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Middle Name</label>
+                      <input formControlName="fatherMiddleName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Last Name</label>
+                      <input formControlName="fatherLastName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mobile Number</label>
+                      <input formControlName="fatherMobileNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Email ID</label>
+                      <input formControlName="fatherEmail" />
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar Number</label>
+                      <input formControlName="fatherAadhaarNumber" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Mother's Information / தாய் தகவல்கள்</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>First Name</label>
+                      <input formControlName="motherFirstName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Middle Name</label>
+                      <input formControlName="motherMiddleName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Last Name</label>
+                      <input formControlName="motherLastName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mobile Number</label>
+                      <input formControlName="motherMobileNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Email ID</label>
+                      <input formControlName="motherEmail" />
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar Number</label>
+                      <input formControlName="motherAadhaarNumber" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Address of Parents At Time of Birth</div>
+                  <div class="official-subtitle">Birth-time Address</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="parentsAddressState" (change)="onBirthParentsStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="parentsAddressDistrict" (change)="onBirthParentsDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of birthParentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Sub district / Taluk</label>
+                      <select formControlName="parentsAddressTaluk" (change)="onBirthParentsTalukChange()">
+                        <option [ngValue]="null">Select sub district</option>
+                        @for (option of birthParentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Village / Town</label>
+                      <select formControlName="parentsAddressVillage">
+                        <option [ngValue]="null">Select village / town</option>
+                        @for (option of birthParentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name</label>
+                      <input formControlName="parentsAddressStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / House No.</label>
+                      <input formControlName="parentsAddressBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="parentsAddressPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Permanent Address of Parents</div>
+                  <label class="checkbox-line birth-checkbox">
+                    <input type="checkbox" formControlName="permanentAddressSameAsBirth" />
+                    Permanent address same as birth-time address
+                  </label>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="permanentAddressState" (change)="onBirthPermanentStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="permanentAddressDistrict" (change)="onBirthPermanentDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of birthPermanentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Sub district / Taluk</label>
+                      <select formControlName="permanentAddressTaluk" (change)="onBirthPermanentTalukChange()">
+                        <option [ngValue]="null">Select sub district</option>
+                        @for (option of birthPermanentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Village / Town</label>
+                      <select formControlName="permanentAddressVillage">
+                        <option [ngValue]="null">Select village / town</option>
+                        @for (option of birthPermanentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name</label>
+                      <input formControlName="permanentAddressStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / House No.</label>
+                      <input formControlName="permanentAddressBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="permanentAddressPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Place of Birth / பிறந்த இடம்</div>
+                  <label class="checkbox-line birth-checkbox">
+                    <input type="checkbox" formControlName="birthPlaceSameAsParentsAddress" />
+                    Place of birth same as parents' address at the time of birth
+                  </label>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Place of Birth Type</label>
+                      <select formControlName="placeOfBirth">
+                        @for (option of placeOfBirthOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="birthPlaceState" (change)="onBirthPlaceStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="birthPlaceDistrict" (change)="onBirthPlaceDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of birthPlaceDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Sub district / Taluk</label>
+                      <select formControlName="birthPlaceTaluk" (change)="onBirthPlaceTalukChange()">
+                        <option [ngValue]="null">Select sub district</option>
+                        @for (option of birthPlacePanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Village / Town</label>
+                      <select formControlName="birthPlaceVillage">
+                        <option [ngValue]="null">Select village / town</option>
+                        @for (option of birthPlaceVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Registration Unit</label>
+                      <input formControlName="registrationUnit" />
+                    </div>
+                    <div class="form-field">
+                      <label>Hospital / Institution Name</label>
+                      <input formControlName="hospitalName" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Statistical Information</div>
+                  <div class="official-subtitle">Mother Residence</div>
+                  <label class="checkbox-line birth-checkbox">
+                    <input type="checkbox" formControlName="motherResidenceSameAsParentsAddress" />
+                    Copy from parents' address at time of birth
+                  </label>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="motherResidenceState" (change)="onMotherResidenceStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="motherResidenceDistrict" (change)="onMotherResidenceDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of motherResidenceDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Sub district / Taluk</label>
+                      <select formControlName="motherResidenceTaluk" (change)="onMotherResidenceTalukChange()">
+                        <option [ngValue]="null">Select sub district</option>
+                        @for (option of motherResidencePanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Village / Town</label>
+                      <select formControlName="motherResidenceVillage">
+                        <option [ngValue]="null">Select village / town</option>
+                        @for (option of motherResidenceVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father Religion</label>
+                      <select formControlName="fatherReligion">
+                        <option value="">Select religion</option>
+                        @for (option of religionOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father Education</label>
+                      <select formControlName="fatherEducation">
+                        <option value="">Select education</option>
+                        @for (option of educationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father Occupation</label>
+                      <select formControlName="fatherOccupation">
+                        <option value="">Select occupation</option>
+                        @for (option of occupationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Mother Religion</label>
+                      <select formControlName="motherReligion">
+                        <option value="">Select religion</option>
+                        @for (option of religionOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Mother Education</label>
+                      <select formControlName="motherEducation">
+                        <option value="">Select education</option>
+                        @for (option of educationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Mother Occupation</label>
+                      <select formControlName="motherOccupation">
+                        <option value="">Select occupation</option>
+                        @for (option of occupationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Age of Mother at Marriage</label>
+                      <input type="number" formControlName="motherAgeAtMarriage" />
+                    </div>
+                    <div class="form-field">
+                      <label>Age of Mother at Birth</label>
+                      <input type="number" formControlName="motherAgeAtBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Children Born Alive So Far</label>
+                      <input type="number" formControlName="childrenBornAlive" />
+                    </div>
+                    <div class="form-field">
+                      <label>Type of Attention at Delivery</label>
+                      <select formControlName="deliveryAttentionType">
+                        <option value="">Select type</option>
+                        @for (option of deliveryAttentionOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Method of Delivery</label>
+                      <select formControlName="deliveryMethod">
+                        <option value="">Select method</option>
+                        @for (option of deliveryMethodOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Birth Weight (kg)</label>
+                      <input type="number" step="0.01" formControlName="birthWeight" />
+                    </div>
+                    <div class="form-field">
+                      <label>Duration of Pregnancy (weeks)</label>
+                      <input type="number" formControlName="pregnancyDurationWeeks" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Documents & Declaration</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Hospital Report / Discharge Slip</label>
+                      <input type="file" (change)="onFileChange($event, 'hospitalReport')" />
+                    </div>
+                    <div class="form-field">
+                      <label>Additional Supporting Document</label>
+                      <input type="file" (change)="onFileChange($event, 'addressProof')" />
+                    </div>
+                    <div class="form-field">
+                      <label>Certificate Language</label>
+                      <select formControlName="certificateLanguage">
+                        @for (option of certificateLanguageOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <label class="checkbox-line birth-checkbox full-span">
+                      <input type="checkbox" formControlName="declarationAccepted" />
+                      I declare that the information submitted is true to the best of my knowledge.
+                    </label>
+                  </div>
+                </section>
+              </div>
+            }
+
+            @if (selectedType === 'INCOME') {
+              <div class="official-form full-span">
+                <section class="official-section">
+                  <div class="official-title">Applicant Detail / விண்ணப்பதாரர் விவரங்கள்</div>
+                  <div class="official-subtitle">Applicant Detail</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Appellation / முன்னிலை</label>
+                      <select formControlName="appellation">
+                        @for (option of appellationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar No.</label>
+                      <input formControlName="aadhaarNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Applicant Name</label>
+                      <input formControlName="applicantName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Gender</label>
+                      <select formControlName="gender">
+                        <option value="">Select gender</option>
+                        @for (option of genderOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Relationship</label>
+                      <select formControlName="relationship">
+                        @for (option of relationshipOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Religion</label>
+                      <select formControlName="religion">
+                        <option value="">Select religion</option>
+                        @for (option of religionOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father / Husband / Guardian Name</label>
+                      <input formControlName="fatherOrGuardianName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mother's Name</label>
+                      <input formControlName="motherName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Date of Birth</label>
+                      <input type="date" formControlName="dateOfBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Marital Status</label>
+                      <select formControlName="maritalStatus">
+                        <option value="">Select status</option>
+                        @for (option of maritalStatusOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Community</label>
+                      <select formControlName="community">
+                        <option value="">Select community</option>
+                        @for (option of communityOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Occupation</label>
+                      <select formControlName="occupation">
+                        <option value="">Select occupation</option>
+                        @for (option of occupationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Current Address / தற்போதைய முகவரி</div>
+                  <div class="official-subtitle">Current Address</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="currentState" (change)="onCurrentStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="currentDistrict" (change)="onCurrentDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of currentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Taluk</label>
+                      <select formControlName="currentTaluk" (change)="onCurrentTalukChange()">
+                        <option [ngValue]="null">Select taluk</option>
+                        @for (option of currentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Revenue Village</label>
+                      <select formControlName="currentRevenueVillage">
+                        <option [ngValue]="null">Select village</option>
+                        @for (option of currentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name / Hamlet</label>
+                      <input formControlName="currentStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / Door / Flat No.</label>
+                      <input formControlName="currentBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="currentPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Permanent Address / நிரந்தர முகவரி</div>
+                  <div class="official-subtitle">Permanent Address</div>
+                  <label class="checkbox-line">
+                    <input type="checkbox" formControlName="permanentAddressSameAsCurrent" />
+                    Permanent address same as current address
+                  </label>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="permanentState" (change)="onPermanentStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="permanentDistrict" (change)="onPermanentDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of permanentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Taluk</label>
+                      <select formControlName="permanentTaluk" (change)="onPermanentTalukChange()">
+                        <option [ngValue]="null">Select taluk</option>
+                        @for (option of permanentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Revenue Village</label>
+                      <select formControlName="permanentRevenueVillage">
+                        <option [ngValue]="null">Select village</option>
+                        @for (option of permanentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name / Hamlet</label>
+                      <input formControlName="permanentStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / Door / Flat No.</label>
+                      <input formControlName="permanentBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="permanentPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Contact Detail</div>
+                  <div class="official-subtitle">Applicant Contact</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Phone / Landline No. with STD</label>
+                      <input formControlName="phoneNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mobile Number</label>
+                      <input formControlName="mobileNumber" />
+                    </div>
+                    <div class="form-field full-span">
+                      <label>Email Id</label>
+                      <input formControlName="email" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Details of Family Members</div>
+                  <div class="official-grid compact-grid">
+                    <div class="form-field">
+                      <label>Total number of family members</label>
+                      <input type="number" formControlName="totalFamilyMembers" />
+                    </div>
+                  </div>
+
+                  <div formArrayName="familyMembers" class="family-stack">
+                    @for (member of familyMembers.controls; track $index) {
+                      <div class="family-card" [formGroupName]="$index">
+                        <div class="family-card-header">
+                          <strong>Member {{ $index + 1 }}</strong>
+                          <button type="button" class="ghost-btn mini-btn" (click)="removeFamilyMember($index)">
+                            Remove
+                          </button>
+                        </div>
+                        <div class="official-grid">
+                          <div class="form-field">
+                            <label>Name</label>
+                            <input formControlName="name" />
+                          </div>
+                          <div class="form-field">
+                            <label>Age</label>
+                            <input type="number" formControlName="age" />
+                          </div>
+                          <div class="form-field">
+                            <label>Relationship</label>
+                            <select formControlName="relationship">
+                              <option value="">Select relationship</option>
+                              @for (option of familyRelationshipOptions; track option) {
+                                <option [value]="option">{{ option }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div class="form-field">
+                            <label>Sex</label>
+                            <select formControlName="sex">
+                              <option value="">Select sex</option>
+                              @for (option of genderOptions; track option) {
+                                <option [value]="option">{{ option }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div class="form-field">
+                            <label>Profession</label>
+                            <select formControlName="profession">
+                              <option value="">Select profession</option>
+                              @for (option of familyProfessionOptions; track option) {
+                                <option [value]="option">{{ option }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div class="form-field">
+                            <label>Monthly Income</label>
+                            <input type="number" formControlName="monthlyIncome" />
+                          </div>
+                          <div class="form-field">
+                            <label>Annual Income</label>
+                            <input type="number" formControlName="annualIncome" />
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <button type="button" class="secondary-btn add-member-btn" (click)="addFamilyMember()">
+                    Add Family Member
+                  </button>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Source of Income</div>
+                  <div class="official-grid">
+                    <div class="form-field full-span" formGroupName="sourceOfIncome">
+                      <div class="checkbox-grid income-source-grid">
+                        <label class="checkbox-line income-source-option">
+                          <input type="checkbox" formControlName="agricultureAndAllied" />
+                          <span>Agriculture and Allied</span>
+                        </label>
+                        <label class="checkbox-line income-source-option">
+                          <input type="checkbox" formControlName="salary" />
+                          <span>Salary</span>
+                        </label>
+                        <label class="checkbox-line income-source-option">
+                          <input type="checkbox" formControlName="business" />
+                          <span>Business</span>
+                        </label>
+                        <label class="checkbox-line income-source-option">
+                          <input type="checkbox" formControlName="rent" />
+                          <span>Rent</span>
+                        </label>
+                        <label class="checkbox-line income-source-option">
+                          <input type="checkbox" formControlName="others" />
+                          <span>Others</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="form-field full-span">
+                      <label>Others</label>
+                      <input formControlName="otherIncomeSource" />
+                    </div>
+                    <div class="form-field">
+                      <label>Monthly Income (Rs.)</label>
+                      <input type="number" formControlName="monthlyIncome" />
+                    </div>
+                    <div class="form-field">
+                      <label>Annual Income (Rs.)</label>
+                      <input type="number" formControlName="annualIncome" />
+                    </div>
+                    <div class="form-field">
+                      <label>Grand Total (Rs.)</label>
+                      <input type="number" formControlName="grandTotal" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('incomeProof') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'incomeProof')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('photo') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'photo')" />
+                    </div>
+                  </div>
+                </section>
+              </div>
+            }
+
+            @if (selectedType === 'COMMUNITY') {
+              <div class="official-form full-span">
+                <section class="official-section">
+                  <div class="official-title">Applicant Detail / விண்ணப்பதாரர் விவரங்கள்</div>
+                  <div class="official-subtitle">Applicant Detail</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Appellation</label>
+                      <select formControlName="appellation">
+                        @for (option of appellationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Aadhaar Number</label>
+                      <input formControlName="aadhaarNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Applicant Name</label>
+                      <input formControlName="applicantName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Relationship</label>
+                      <select formControlName="relationship">
+                        @for (option of relationshipOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father / Husband / Guardian Name</label>
+                      <input formControlName="fatherOrGuardianName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mother's Name</label>
+                      <input formControlName="motherName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Date of Birth</label>
+                      <input type="date" formControlName="dateOfBirth" />
+                    </div>
+                    <div class="form-field">
+                      <label>Marital Status</label>
+                      <select formControlName="maritalStatus">
+                        <option value="">Select marital status</option>
+                        @for (option of maritalStatusOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Occupation</label>
+                      <select formControlName="occupation">
+                        <option value="">Select occupation</option>
+                        @for (option of occupationOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Current Address / தற்போதைய முகவரி</div>
+                  <div class="official-subtitle">Current Address</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="currentState" (change)="onCommunityCurrentStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="currentDistrict" (change)="onCommunityCurrentDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of communityCurrentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Taluk</label>
+                      <select formControlName="currentTaluk" (change)="onCommunityCurrentTalukChange()">
+                        <option [ngValue]="null">Select taluk</option>
+                        @for (option of communityCurrentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Revenue Village</label>
+                      <select formControlName="currentRevenueVillage">
+                        <option [ngValue]="null">Select village</option>
+                        @for (option of communityCurrentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name / No. / Hamlet</label>
+                      <input formControlName="currentStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / Door / Flat No.</label>
+                      <input formControlName="currentBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="currentPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Permanent Address / நிரந்தர முகவரி</div>
+                  <div class="official-subtitle">Permanent Address</div>
+                  <label class="checkbox-line">
+                    <input type="checkbox" formControlName="permanentAddressSameAsCurrent" />
+                    Same as current address
+                  </label>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>State</label>
+                      <select formControlName="permanentState" (change)="onCommunityPermanentStateChange()">
+                        <option [ngValue]="null">Select state</option>
+                        @for (option of states; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>District</label>
+                      <select formControlName="permanentDistrict" (change)="onCommunityPermanentDistrictChange()">
+                        <option [ngValue]="null">Select district</option>
+                        @for (option of communityPermanentDistricts; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Taluk</label>
+                      <select formControlName="permanentTaluk" (change)="onCommunityPermanentTalukChange()">
+                        <option [ngValue]="null">Select taluk</option>
+                        @for (option of communityPermanentPanchayats; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Revenue Village</label>
+                      <select formControlName="permanentRevenueVillage">
+                        <option [ngValue]="null">Select village</option>
+                        @for (option of communityPermanentVillages; track option.id) {
+                          <option [ngValue]="option.id">{{ option.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Street Name / No. / Hamlet</label>
+                      <input formControlName="permanentStreetName" />
+                    </div>
+                    <div class="form-field">
+                      <label>Building / Door / Flat No.</label>
+                      <input formControlName="permanentBuildingNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Pin Code</label>
+                      <input formControlName="permanentPinCode" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Contact Details</div>
+                  <div class="official-subtitle">Applicant Contact</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Phone / Landline No. with STD</label>
+                      <input formControlName="phoneNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mobile Number</label>
+                      <input formControlName="mobileNumber" />
+                    </div>
+                    <div class="form-field full-span">
+                      <label>Email Id</label>
+                      <input formControlName="email" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Form Details</div>
+                  <div class="official-subtitle">Community Details</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Father's Community</label>
+                      <select formControlName="fatherCommunity">
+                        <option value="">Select community</option>
+                        @for (option of communityOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Father's Caste</label>
+                      <input formControlName="fatherCaste" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mother's Community</label>
+                      <select formControlName="motherCommunity">
+                        <option value="">Select community</option>
+                        @for (option of communityOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Mother's Caste</label>
+                      <input formControlName="motherCaste" />
+                    </div>
+                    <div class="form-field">
+                      <label>Requested Community</label>
+                      <select formControlName="requestedCommunity">
+                        <option value="">Select community</option>
+                        @for (option of communityOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Requested Caste</label>
+                      <input formControlName="requestedCaste" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="official-section">
+                  <div class="official-title">Supporting Documents</div>
+                  <div class="official-subtitle">Mandatory Uploads</div>
+                  <div class="official-grid">
+                    <div class="form-field">
+                      <label>Photo</label>
+                      <input type="file" (change)="onFileChange($event, 'photo')" />
+                    </div>
+                    <div class="form-field">
+                      <label>Address Proof</label>
+                      <input type="file" (change)="onFileChange($event, 'addressProof')" />
+                    </div>
+                    <div class="form-field">
+                      <label>Parent / Sibling Community Certificate</label>
+                      <input type="file" (change)="onFileChange($event, 'communityProof')" />
+                    </div>
+                    <div class="form-field">
+                      <label>Self Declaration</label>
+                      <input type="file" (change)="onFileChange($event, 'selfDeclaration')" />
+                    </div>
+                  </div>
+                </section>
+              </div>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="submitting">
+              {{ submitting ? t('submittingApplication') : t('submitApplication') }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @if (false) {
+      <section class="section-card" [class.full-width-panel]="selectedType === 'INCOME' || selectedType === 'COMMUNITY'">
+        <div class="action-row">
+          <h2>{{ t('myApplications') }}</h2>
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="refreshCertificates()"
+            [attr.title]="t('refreshMyCertificates')"
+            [attr.aria-label]="t('refreshMyCertificates')"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+
+        @if (loading) {
+          <div class="loading-state">{{ t('loadingCertificates') }}</div>
+        } @else if (!certificates.length) {
+          <div class="empty-state">{{ t('noCertificates') }}</div>
+        } @else {
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>{{ t('type') }}</th>
+                <th>{{ t('status') }}</th>
+                <th>{{ t('applicant') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of certificates; track item.id) {
+                <tr class="clickable-row" (click)="selectRow(item, $index)" [class.selected-row]="selectedRowId === (item.id ?? $index)">
+                  <td>#{{ item.id }}</td>
+                  <td>{{ formatCertificateType(item.certificateType) }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+                      {{ formatStatus(item.status) }}
+                    </span>
+                  </td>
+                  <td>{{ item.applicantName }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        @if (selectedCertificate) {
+          <div class="page-grid detail-block">
+            <div class="detail-item progress-card">
+              <strong>{{ t('progress') }}</strong>
+              <div class="progress-timeline">
+                @for (step of getProgressSteps(selectedCertificate.application); track step.label) {
+                  <div class="progress-step" [class.is-done]="step.state === 'done'" [class.is-current]="step.state === 'current'">
+                    <div class="progress-marker">
+                      <span class="progress-dot"></span>
+                    </div>
+                    <div class="progress-content">
+                      <div class="progress-title">{{ step.label }}</div>
+                      <div class="progress-date">{{ formatProgressDate(step.date) }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('application') }}</strong>
+              <span>{{ t('type') }}: {{ formatCertificateType(selectedCertificate.application.certificateType) }}</span><br />
+              <span>{{ t('status') }}: {{ formatStatus(selectedCertificate.application.status) }}</span><br />
+              <span>{{ fieldLabel('certificateNumber') }}: {{ selectedCertificate.application.certificateNumber || '-' }}</span><br />
+              <span>{{ fieldLabel('remarks') }}: {{ selectedCertificate.application.verificationRemarks || '-' }}</span><br />
+              <span>{{ fieldLabel('rejectionReason') }}: {{ selectedCertificate.application.rejectionReason || '-' }}</span>
+
+              @if (selectedCertificate.application.status === 'APPROVED' && !selectedCertificate.application.certificateUrl) {
+                <div class="document-row top-gap">
+                  <span>{{ t('issuedCertificate') }}</span>
+                  <span>{{ t('awaitingUpdate') }}</span>
+                </div>
+              }
+
+              @if (selectedCertificate.application.status === 'ISSUED' && selectedCertificate.application.certificateUrl) {
+                <div class="document-row top-gap">
+                  <span>{{ t('issuedCertificate') }}</span>
+                  <a
+                    class="ghost-btn download-link"
+                    [href]="getIssuedCertificateUrl()"
+                    target="_blank"
+                    (click)="downloadIssuedCertificate($event)"
+                  >
+                    {{ t('downloadIssuedCertificate') }}
+                  </a>
+                </div>
+              }
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('details') }}</strong>
+              @for (detail of selectedCertificate.details; track detail.id) {
+                <div>{{ detail.fieldKey }}: {{ detail.fieldValue }}</div>
+              }
+            </div>
+
+            <div class="detail-item">
+              <strong>{{ t('documents') }}</strong>
+              @for (document of selectedCertificate.documents; track document.documentType + document.downloadUrl) {
+                <div class="document-row">
+                  <span>{{ document.documentType }}</span>
+                  <a
+                    class="ghost-btn download-link"
+                    [href]="getDownloadUrl(document.downloadUrl)"
+                    target="_blank"
+                    (click)="downloadDocument($event, document)"
+                  >
+                    {{ t('download') }}
+                  </a>
+                </div>
+              }
+            </div>
+
+            @if (selectedCertificate.application.status === 'REJECTED') {
+              <div class="detail-item">
+                <strong>{{ t('resubmit') }}</strong>
+                <form [formGroup]="resubmitForm" class="page-grid" (ngSubmit)="resubmitSelected()">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>{{ fieldLabel('applicantName') }}</label>
+                      <input formControlName="applicantName" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('aadhaarNumber') }}</label>
+                      <input formControlName="aadhaarNumber" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('hospitalReport') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'hospitalReport', 'resubmit')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('addressProof') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'addressProof', 'resubmit')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('incomeProof') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'incomeProof', 'resubmit')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('photo') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'photo', 'resubmit')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('communityProof') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'communityProof', 'resubmit')" />
+                    </div>
+                    <div class="form-field">
+                      <label>{{ fieldLabel('ageProof') }}</label>
+                      <input type="file" (change)="onFileChange($event, 'ageProof', 'resubmit')" />
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="primary-btn" [disabled]="resubmitting">
+                      {{ resubmitting ? t('resubmitting') : t('resubmit') }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            }
+          </div>
+        }
+      </section>
+      }
+    </div>
+</div>

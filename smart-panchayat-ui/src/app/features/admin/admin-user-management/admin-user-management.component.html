@@ -1,0 +1,249 @@
+<app-page-header [title]="pageTitle" [subtitle]="pageSubtitle"></app-page-header>
+
+<div class="page-grid">
+    @if (!canAccessPage) {
+      <section class="section-card">
+        <div class="empty-state">Only authorized hierarchy roles can access this page.</div>
+      </section>
+    } @else {
+      <section class="section-card">
+        <div class="action-row management-actions">
+          <button type="button" class="secondary-btn" (click)="goToDashboard()">Back To Dashboard</button>
+          @if (pageMode !== 'super-admin') {
+            <button type="button" class="ghost-btn" (click)="goToOtherPage()">
+              {{ pageType === 'officer' ? 'Open Citizen Page' : 'Open Officer Page' }}
+            </button>
+          } @else {
+            <button type="button" class="ghost-btn" (click)="goToOtherPage()">Open Citizen Page</button>
+          }
+          <button
+            type="button"
+            class="secondary-btn refresh-icon-btn"
+            (click)="loadUsers()"
+            title="Refresh account list"
+            aria-label="Refresh account list"
+          >
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+
+        @if (message) {
+          <div class="message-box top-gap" [ngClass]="messageTone">{{ message }}</div>
+        }
+
+        <div class="page-grid grid-two top-gap">
+          <section class="section-card nested-card">
+            <h2>{{ createButtonLabel }}</h2>
+            <p class="section-subtitle">
+              {{
+                pageType === 'officer'
+                  ? 'Choose the lower role first, then map the account to the right panchayat area. Panchayat-level roles stop at panchayat selection.'
+                  : 'Use location dropdowns to map the account to the right panchayat area.'
+              }}
+            </p>
+
+            @if (isPanchayatScopedCreator && currentCreator?.panchayatName) {
+              <div class="message-box info">
+                Scope locked to {{ currentCreator?.panchayatName }} panchayat. State, district, and panchayat cannot be changed here.
+              </div>
+            }
+
+            <div class="form-grid">
+              @if (pageType === 'officer') {
+                <div class="form-field full-span">
+                  <label for="admin-user-role">Role</label>
+                  <select
+                    id="admin-user-role"
+                    [(ngModel)]="form.role"
+                    (ngModelChange)="onCreateRoleChange($event)"
+                  >
+                    @for (role of manageableRoleOptions; track role) {
+                      <option [ngValue]="role">{{ formatRoleLabel(role) }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              <div class="form-field">
+                <label for="admin-user-name">Name</label>
+                <input id="admin-user-name" [(ngModel)]="form.username" placeholder="Enter full name" />
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-phone">Phone</label>
+                <input id="admin-user-phone" [(ngModel)]="form.phone" placeholder="Enter phone number" />
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-email">Email</label>
+                <input id="admin-user-email" [(ngModel)]="form.email" placeholder="Enter email address" />
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-password">Password</label>
+                <input
+                  id="admin-user-password"
+                  type="password"
+                  [(ngModel)]="form.password"
+                  placeholder="Enter password"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-state">State</label>
+                <select
+                  id="admin-user-state"
+                  [(ngModel)]="form.stateId"
+                  (ngModelChange)="onStateChange($event)"
+                  [disabled]="isPanchayatScopedCreator"
+                >
+                  <option [ngValue]="null">Select state</option>
+                  @for (state of states; track state.id) {
+                    <option [ngValue]="state.id">{{ state.name }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-district">District</label>
+                <select
+                  id="admin-user-district"
+                  [(ngModel)]="form.districtId"
+                  (ngModelChange)="onDistrictChange($event)"
+                  [disabled]="!form.stateId || isPanchayatScopedCreator"
+                >
+                  <option [ngValue]="null">Select district</option>
+                  @for (district of districts; track district.id) {
+                    <option [ngValue]="district.id">{{ district.name }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="admin-user-panchayat">Panchayat</label>
+                <select
+                  id="admin-user-panchayat"
+                  [(ngModel)]="form.panchayatId"
+                  (ngModelChange)="onPanchayatChange($event)"
+                  [disabled]="!form.districtId || isPanchayatScopedCreator"
+                >
+                  <option [ngValue]="null">Select panchayat</option>
+                  @for (panchayat of panchayats; track panchayat.id) {
+                    <option [ngValue]="panchayat.id">{{ panchayat.name }}</option>
+                  }
+                </select>
+              </div>
+
+              @if (needsVillageSelection) {
+                <div class="form-field">
+                  <label for="admin-user-village">Village</label>
+                  <select
+                    id="admin-user-village"
+                    [(ngModel)]="form.villageId"
+                    (ngModelChange)="onVillageChange($event)"
+                    [disabled]="!form.panchayatId"
+                  >
+                    <option [ngValue]="null">Select village</option>
+                    @for (village of villages; track village.id) {
+                      <option [ngValue]="village.id">{{ village.name }}</option>
+                    }
+                  </select>
+                </div>
+              } @else {
+                <div class="form-field">
+                  <label>Village</label>
+                  <div class="locked-scope-field">Not required for {{ formatRoleLabel(selectedLocationScopeRole) }}</div>
+                </div>
+              }
+
+              @if (needsWardSelection) {
+                <div class="form-field">
+                  <label for="admin-user-ward">Ward</label>
+                  <select id="admin-user-ward" [(ngModel)]="form.wardId" [disabled]="!form.villageId">
+                    <option [ngValue]="null">Select ward</option>
+                    @for (ward of wards; track ward.id) {
+                      <option [ngValue]="ward.id">{{ ward.name }}</option>
+                    }
+                  </select>
+                </div>
+              } @else {
+                <div class="form-field">
+                  <label>Ward</label>
+                  <div class="locked-scope-field">Not required for {{ formatRoleLabel(selectedLocationScopeRole) }}</div>
+                </div>
+              }
+            </div>
+
+            <div class="form-actions top-gap">
+              <button type="button" class="primary-btn" (click)="submit()" [disabled]="saving">
+                {{ saving ? 'Saving...' : createButtonLabel }}
+              </button>
+            </div>
+          </section>
+
+          <section class="section-card nested-card">
+            <div class="action-row role-header-row">
+              <div>
+                <h2>Existing {{ pageType === 'officer' ? 'Hierarchy Accounts' : 'Citizens' }}</h2>
+                <p class="section-subtitle">Review accounts created for this role and remove incorrect entries.</p>
+              </div>
+
+              @if (pageType === 'officer') {
+                <div class="form-field role-filter-field">
+                  <label for="admin-role-filter">Role Filter</label>
+                  <select
+                    id="admin-role-filter"
+                    [(ngModel)]="selectedRoleFilter"
+                    (ngModelChange)="onRoleFilterChange()"
+                  >
+                    @for (role of roleFilterOptions; track role) {
+                      <option [ngValue]="role">{{ role === 'ALL' ? 'All Roles' : formatRoleLabel(role) }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+
+            @if (loading) {
+              <div class="loading-state">Loading accounts...</div>
+            } @else if (!users.length) {
+              <div class="empty-state">{{ emptyStateLabel }}</div>
+            } @else {
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      @if (pageType === 'officer') {
+                        <th>Role</th>
+                      }
+                      <th>Phone</th>
+                      <th>Email</th>
+                      <th>Ward</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (user of users; track user.id) {
+                      <tr class="clickable-row" (click)="selectRow(user, $index)" [class.selected-row]="selectedRowId === getRowId(user, $index)">
+                        <td>{{ user.name }}</td>
+                        @if (pageType === 'officer') {
+                          <td>{{ formatRoleLabel(user.role) }}</td>
+                        }
+                        <td>{{ user.phone }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.wardName || user.wardId || '-' }}</td>
+                        <td>
+                          <button type="button" class="danger-btn small-btn" (click)="$event.stopPropagation(); deleteUser(user)">Delete</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        </div>
+      </section>
+    }
+</div>

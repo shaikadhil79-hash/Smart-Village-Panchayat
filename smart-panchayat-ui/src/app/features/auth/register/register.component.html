@@ -1,0 +1,126 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <section class="auth-left">
+      <div class="auth-left-content">
+        <span class="auth-kicker">Citizen onboarding</span>
+        <h1>Citizen Registration / குடிமக்கள் பதிவு</h1>
+        <p>Create a secure citizen account to submit complaints, access certificates, and receive village notices.</p>
+        <div class="auth-tags">
+          <span>Guided registration / வழிகாட்டப்பட்ட பதிவு</span>
+          <span>Location mapping / இருப்பிட இணைப்பு</span>
+          <span>Responsive access / எளிய அணுகல்</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-right">
+      <div class="auth-panel">
+        <div class="auth-header">
+          <div class="auth-header-copy">
+            <div class="eyebrow">Create account</div>
+            <div class="auth-title">Register / பதிவு</div>
+          </div>
+
+          <div class="language-link">
+            <a routerLink="/choose-language">{{ language.text('language.change') }}</a>
+          </div>
+        </div>
+
+        <p class="auth-subtext">Choose manual area mapping or detect your current location automatically.</p>
+
+        <button type="button" mat-stroked-button class="toggle-btn ghost-btn" (click)="toggleMode()">
+          {{ useGeoLocation ? language.text('auth.register.switchManual') : language.text('auth.register.switchGeo') }}
+        </button>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+          <div class="auth-form-grid">
+            <mat-form-field appearance="outline" class="compact-field">
+              <mat-label>{{ language.text('auth.register.name') }}</mat-label>
+              <input matInput formControlName="name" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="compact-field">
+              <mat-label>{{ language.text('auth.register.phone') }}</mat-label>
+              <input matInput formControlName="phone" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="compact-field">
+              <mat-label>{{ language.text('auth.register.email') }}</mat-label>
+              <input matInput formControlName="email" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="compact-field">
+              <mat-label>{{ language.text('auth.register.password') }}</mat-label>
+              <input matInput type="password" formControlName="password" />
+            </mat-form-field>
+
+            <ng-container *ngIf="!useGeoLocation">
+              <mat-form-field appearance="outline" class="compact-field">
+                <mat-label>{{ language.text('auth.register.state') }}</mat-label>
+                <mat-select formControlName="stateId" (selectionChange)="onStateChange()">
+                  <mat-option *ngFor="let s of states" [value]="s.id">{{ s.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="compact-field">
+                <mat-label>{{ language.text('auth.register.district') }}</mat-label>
+                <mat-select formControlName="districtId" (selectionChange)="onDistrictChange()">
+                  <mat-option *ngFor="let d of districts" [value]="d.id">{{ d.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="compact-field">
+                <mat-label>{{ language.text('auth.register.panchayat') }}</mat-label>
+                <mat-select formControlName="panchayatId" (selectionChange)="onPanchayatChange()">
+                  <mat-option *ngFor="let p of panchayats" [value]="p.id">{{ p.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="compact-field">
+                <mat-label>{{ language.text('auth.register.village') }}</mat-label>
+                <mat-select formControlName="villageId" (selectionChange)="onVillageChange()">
+                  <mat-option *ngFor="let v of villages" [value]="v.id">{{ v.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="compact-field full-width">
+                <mat-label>{{ language.text('auth.register.ward') }}</mat-label>
+                <mat-select formControlName="wardId">
+                  <mat-option *ngFor="let w of wards" [value]="w.id">{{ w.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </ng-container>
+          </div>
+
+          <div *ngIf="useGeoLocation" class="geo-box">
+            <div class="geo-copy">
+              <div class="geo-header">{{ language.text('auth.register.autoDetect') }}</div>
+              <p>Use your device location for quick registration inside your local service area.</p>
+            </div>
+
+            <div class="geo-actions">
+              <button type="button" mat-raised-button class="primary-btn detect-btn" (click)="getLocation()" [disabled]="isLocating">
+                {{ isLocating ? 'Detecting...' : language.text('auth.register.detectLocation') }}
+              </button>
+
+              <div class="geo-success" *ngIf="registerForm.value.latitude">
+                {{ language.text('auth.register.locationCaptured') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" mat-raised-button class="auth-btn primary-btn" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Submitting...' : language.text('auth.register.button') }}
+            </button>
+          </div>
+        </form>
+
+        <div class="link">
+          {{ language.text('auth.register.haveAccount') }}
+          <a routerLink="/login">{{ language.text('auth.login.button') }}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

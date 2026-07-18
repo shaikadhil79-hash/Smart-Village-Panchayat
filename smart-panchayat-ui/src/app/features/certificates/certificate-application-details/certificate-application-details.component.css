@@ -1,0 +1,94 @@
+.top-gap {
+  margin-top: 16px;
+}
+
+.refreshing-note {
+  color: #5f6b7a;
+  font-size: 0.92rem;
+}
+
+.progress-card {
+  background: linear-gradient(180deg, var(--brand-50) 0%, #ffffff 100%);
+}
+
+.progress-timeline {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.progress-timeline::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--brand-500), var(--brand-100));
+}
+
+.progress-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 8px 0 16px;
+}
+
+.progress-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.progress-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--brand-300);
+  background: #ffffff;
+  box-shadow: 0 0 0 6px var(--brand-50);
+}
+
+.progress-step.is-done .progress-dot {
+  border-color: var(--brand-500);
+  background: var(--brand-500);
+}
+
+.progress-step.is-current .progress-dot {
+  border-color: var(--brand-600);
+  background: var(--brand-100);
+}
+
+.progress-title {
+  color: var(--text-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.progress-date {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.document-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.download-link {
+  text-decoration: none;
+}
+
+.inline-button {
+  margin-left: 8px;
+  min-height: 2.2rem;
+}

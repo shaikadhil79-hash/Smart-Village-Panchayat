@@ -1,0 +1,213 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')"></app-page-header>
+
+<div class="page-grid">
+    @if (message) {
+      <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+    }
+
+    @if (profile) {
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <h2>{{ t('profileSummary') }}</h2>
+            <p class="section-subtitle">{{ t('identityHint') }}</p>
+          </div>
+          <button type="button" class="secondary-btn refresh-icon-btn" (click)="refresh()">
+            <span aria-hidden="true">&#x21bb;</span>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card accent-card">
+            <div class="stat-label">{{ t('canNumber') }}</div>
+            <div class="stat-value">{{ profile.canNumber }}</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">{{ t('lastUpdated') }}</div>
+            <div class="stat-value">{{ profile.updatedAt | date: 'mediumDate' }}</div>
+          </article>
+        </div>
+      </section>
+    }
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>{{ t('applicantDetails') }}</h2>
+          <p class="section-subtitle">{{ t('identityHint') }}</p>
+        </div>
+        <button type="button" class="secondary-btn refresh-icon-btn" (click)="refresh()">
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+      </div>
+
+      @if (loading) {
+        <div class="loading-state">Loading CAN profile...</div>
+      } @else {
+        <form class="can-form" [formGroup]="form" (ngSubmit)="submit()">
+          <div class="form-section">
+            <h3>{{ t('applicantDetails') }}</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Document Type 1</label>
+                <select formControlName="documentType1">
+                  @for (item of documentTypeOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Document Type 2</label>
+                <select formControlName="documentType2">
+                  <option value="">Select</option>
+                  @for (item of documentTypeOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Aadhaar Number</label>
+                <input formControlName="aadhaarNumber" maxlength="12" />
+              </div>
+              <div class="form-field">
+                <label>Secondary Document Number</label>
+                <input formControlName="secondaryDocumentNumber" />
+              </div>
+              <div class="form-field">
+                <label>Applicant Name</label>
+                <input formControlName="applicantName" />
+              </div>
+              <div class="form-field">
+                <label>Initial</label>
+                <input formControlName="applicantInitial" />
+              </div>
+              <div class="form-field">
+                <label>Gender</label>
+                <select formControlName="gender">
+                  <option value="">Select</option>
+                  @for (item of genderOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Marital Status</label>
+                <select formControlName="maritalStatus">
+                  <option value="">Select</option>
+                  @for (item of maritalStatusOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Date of Birth</label>
+                <input type="date" formControlName="dateOfBirth" />
+              </div>
+              <div class="form-field">
+                <label>Relationship</label>
+                <select formControlName="relationship">
+                  <option value="">Select</option>
+                  @for (item of relationshipOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Father / Guardian Name</label>
+                <input formControlName="fatherOrGuardianName" />
+              </div>
+              <div class="form-field">
+                <label>Mother Name</label>
+                <input formControlName="motherName" />
+              </div>
+              <div class="form-field">
+                <label>Religion</label>
+                <select formControlName="religion">
+                  <option value="">Select</option>
+                  @for (item of religionOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Community</label>
+                <select formControlName="community">
+                  <option value="">Select</option>
+                  @for (item of communityOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Occupation</label>
+                <select formControlName="occupation">
+                  <option value="">Select</option>
+                  @for (item of occupationOptions; track item) {
+                    <option [value]="item">{{ item }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Education Qualification</label>
+                <input formControlName="educationQualification" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>{{ t('currentAddress') }}</h3>
+            <div class="form-grid">
+              <div class="form-field"><label>State</label><input formControlName="currentState" /></div>
+              <div class="form-field"><label>District</label><input formControlName="currentDistrict" /></div>
+              <div class="form-field"><label>Revenue Village</label><input formControlName="currentRevenueVillage" /></div>
+              <div class="form-field"><label>Admin Unit</label><input formControlName="currentAdminUnit" /></div>
+              <div class="form-field"><label>Area / Ward</label><input formControlName="currentWardArea" /></div>
+              <div class="form-field"><label>Street Name</label><input formControlName="currentStreetName" /></div>
+              <div class="form-field"><label>Locality</label><input formControlName="currentLocality" /></div>
+              <div class="form-field"><label>Block Name</label><input formControlName="currentBlockName" /></div>
+              <div class="form-field"><label>Building / Door No.</label><input formControlName="currentBuildingNumber" /></div>
+              <div class="form-field"><label>Pin Code</label><input formControlName="currentPinCode" maxlength="6" /></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-inline-head">
+              <h3>{{ t('permanentAddress') }}</h3>
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="permanentAddressSameAsCurrent" />
+                <span>{{ t('sameAsCurrent') }}</span>
+              </label>
+            </div>
+
+            <div class="form-grid" [class.is-muted]="permanentAddressLocked">
+              <div class="form-field"><label>State</label><input formControlName="permanentState" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>District</label><input formControlName="permanentDistrict" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Revenue Village</label><input formControlName="permanentRevenueVillage" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Admin Unit</label><input formControlName="permanentAdminUnit" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Area / Ward</label><input formControlName="permanentWardArea" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Street Name</label><input formControlName="permanentStreetName" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Locality</label><input formControlName="permanentLocality" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Block Name</label><input formControlName="permanentBlockName" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Building / Door No.</label><input formControlName="permanentBuildingNumber" [readonly]="permanentAddressLocked" /></div>
+              <div class="form-field"><label>Pin Code</label><input formControlName="permanentPinCode" maxlength="6" [readonly]="permanentAddressLocked" /></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>{{ t('contactDetails') }}</h3>
+            <div class="form-grid">
+              <div class="form-field"><label>Phone Number</label><input formControlName="phoneNumber" /></div>
+              <div class="form-field"><label>Mobile Number</label><input formControlName="mobileNumber" maxlength="10" /></div>
+              <div class="form-field full-span"><label>Email</label><input formControlName="email" /></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="submitting">
+              {{ hasExistingProfile ? t('update') : t('register') }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+</div>

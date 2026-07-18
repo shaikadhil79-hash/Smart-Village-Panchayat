@@ -1,0 +1,236 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')"></app-page-header>
+
+<div class="page-grid grid-two">
+    <section class="section-card">
+      <h2>{{ t('filters') }}</h2>
+
+      <div class="filter-grid">
+        <div class="form-field">
+          <label for="officer-status">{{ t('status') }}</label>
+          <select id="officer-status" [(ngModel)]="selectedStatus">
+            <option value="">{{ t('allStatuses') }}</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ formatStatus(status) }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="ward-filter">{{ t('ward') }}</label>
+          <select id="ward-filter" [(ngModel)]="wardFilter">
+            <option value="">{{ t('allWards') }}</option>
+            @for (ward of wardOptions; track ward.id) {
+              <option [value]="ward.id">{{ ward.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="officer-filter">{{ t('worker') }}</label>
+          <input id="officer-filter" [ngModel]="currentOfficerName" [placeholder]="t('assignedWorker')" disabled />
+        </div>
+
+        <div class="form-field">
+          <label for="village-filter">{{ t('village') }}</label>
+          <select id="village-filter" [(ngModel)]="villageFilter">
+            <option value="">{{ t('allVillages') }}</option>
+            @for (village of villageOptions; track village.id) {
+              <option [value]="village.id">{{ village.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="quick-toggle-panel">
+        <span class="quick-toggle-label">{{ t('quickFilters') }}</span>
+        <div class="quick-toggle-group">
+          <button
+            type="button"
+            class="quick-toggle-btn"
+            [class.quick-toggle-btn-active]="showOnlyOverdue"
+            (click)="showOnlyOverdue = !showOnlyOverdue; loadComplaints()"
+          >
+            {{ t('onlyOverdue') }}
+          </button>
+          <button
+            type="button"
+            class="quick-toggle-btn"
+            [class.quick-toggle-btn-active]="showOnlyDuplicates"
+            (click)="showOnlyDuplicates = !showOnlyDuplicates; loadComplaints()"
+          >
+            {{ t('onlyDuplicates') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-btn refresh-icon-btn"
+          (click)="loadComplaints()"
+          [disabled]="loading"
+          [title]="t('refreshQueue')"
+          [attr.aria-label]="t('refreshQueue')"
+        >
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+        <button type="button" class="primary-btn" (click)="loadComplaints()" [disabled]="loading">{{ t('applyFilters') }}</button>
+      </div>
+
+      @if (feedback) {
+        <div class="message-box" [ngClass]="feedbackTone">{{ feedback }}</div>
+      }
+
+      @if (loading) {
+        <div class="loading-state">{{ t('loading') }}</div>
+      } @else if (!complaints.length) {
+        <div class="empty-state">{{ t('noComplaints') }}</div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t('titleCol') }}</th>
+              <th>{{ t('status') }}</th>
+              <th>{{ t('ward') }}</th>
+              <th>{{ t('officerCol') }}</th>
+              <th>{{ t('created') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (complaint of complaints; track complaint.id) {
+              <tr
+                class="clickable-row"
+                [class.selected-row]="selectedRowId === getRowId(complaint, $index)"
+                [class.overdue-row]="isOverdueComplaint(complaint)"
+                [class.duplicate-row]="isDuplicateComplaint(complaint)"
+                (click)="selectRow(complaint, $index)"
+              >
+                <td>
+                  <div class="queue-title-cell">
+                    <span>{{ complaint.title }}</span>
+                    @if (isOverdueComplaint(complaint)) {
+                      <span class="mini-flag mini-flag-danger">{{ t('overdueFlag') }}</span>
+                    }
+                    @if (isDuplicateComplaint(complaint)) {
+                      <span class="mini-flag mini-flag-warning">{{ t('duplicateFlag') }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+                    {{ formatStatus(complaint.status) }}
+                  </span>
+                </td>
+                <td>{{ complaint.wardName || complaint.wardId || '-' }}</td>
+                <td>{{ resolveUserName(complaint.assignedOfficerId) }}</td>
+                <td>{{ formatDate(complaint.createdAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="section-card">
+      <h2>{{ t('selectedComplaint') }}</h2>
+
+      @if (!selectedComplaint) {
+        <div class="empty-state">{{ t('selectComplaintHint') }}</div>
+      } @else {
+        <div class="detail-list">
+          <div class="detail-item">
+            <strong>{{ selectedComplaint.title }}</strong>
+            <span>{{ selectedComplaint.description }}</span>
+          </div>
+          <div class="detail-item">
+            <strong>{{ t('currentStatus') }}</strong>
+            <span class="status-badge" [ngClass]="getStatusClass(selectedComplaint.status)">
+              {{ formatStatus(selectedComplaint.status) }}
+            </span>
+          </div>
+
+          <div class="detail-item">
+            <strong>Workflow Timeline</strong>
+            <div class="workflow-timeline">
+              @for (step of selectedTimeline; track step.step) {
+                <div
+                  class="workflow-timeline__step"
+                  [class.is-done]="step.state === 'done'"
+                  [class.is-current]="step.state === 'current'"
+                  [class.is-upcoming]="step.state === 'upcoming'"
+                >
+                  <span class="workflow-timeline__marker">{{ step.state === 'done' ? '✓' : '' }}</span>
+                  <div class="workflow-timeline__content">
+                    <span class="workflow-timeline__label">{{ step.label }}</span>
+                    <span class="workflow-timeline__meta">{{ step.date ? (step.date | date: 'medium') : 'Pending' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="detail-item">
+            <strong>{{ t('complaintDetails') }}</strong>
+            <span>{{ t('citizen') }}: {{ selectedCitizenName }}</span><br />
+            <span>{{ t('assignedWorkerLabel') }}: {{ selectedWorkerName }}</span><br />
+            <span>{{ t('category') }}: {{ selectedComplaint.category || '-' }}</span><br />
+            <span>{{ t('ward') }}: {{ selectedComplaint.wardName || selectedComplaint.wardId || '-' }}</span><br />
+            <span>{{ t('village') }}: {{ selectedComplaint.villageName || selectedComplaint.villageId || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <strong>{{ t('complaintImage') }}</strong>
+            @if (complaintImageUrl) {
+              <img class="complaint-preview" [src]="complaintImageUrl" [alt]="selectedComplaint.title" />
+            } @else {
+              <div class="empty-state compact-empty">{{ t('noImage') }}</div>
+            }
+          </div>
+        </div>
+
+        <div class="page-grid">
+          <div class="section-card nested-card">
+            <h3>{{ t('workerProgress') }}</h3>
+
+            <div class="form-field">
+              <label for="status-update">{{ t('newStatus') }}</label>
+              <select id="status-update" [(ngModel)]="statusUpdate">
+                @for (status of workerStatusOptions; track status) {
+                  <option [value]="status">{{ formatStatus(status) }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="status-remarks">{{ t('remarks') }}</label>
+              <textarea id="status-remarks" [(ngModel)]="statusRemarks" [placeholder]="t('statusRemarks')"></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="resolution-image">{{ t('resolutionImage') }}</label>
+              <input id="resolution-image" type="file" accept="image/*" (change)="onStatusImageChange($event)" />
+              @if (selectedStatusImageName) {
+                <small class="field-hint">{{ t('selectedFile') }}: {{ selectedStatusImageName }}</small>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="primary-btn"
+                (click)="updateStatus()"
+                [disabled]="actionLoading || !canUpdateStatus(selectedComplaint)"
+              >
+                @if (actionLoading) {
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                }
+                {{ t('updateComplaint') }}
+              </button>
+            </div>
+            @if (!canUpdateStatus(selectedComplaint)) {
+              <small class="field-hint">{{ t('workerUpdateHint') }}</small>
+            }
+          </div>
+        </div>
+      }
+    </section>
+</div>

@@ -1,0 +1,111 @@
+<app-page-header [title]="t('title')" [subtitle]="t('subtitle')"></app-page-header>
+
+<div class="page-grid">
+    <section class="section-card announcement-hero">
+      <div class="action-row">
+        <div>
+          <h2>{{ t('latestNotices') }}</h2>
+          <p class="section-subtitle">{{ t('latestSubtitle') }}</p>
+        </div>
+        <button
+          type="button"
+          class="secondary-btn refresh-icon-btn"
+          (click)="refreshAnnouncements()"
+          [title]="t('refresh')"
+          [attr.aria-label]="t('refresh')"
+        >
+          <span aria-hidden="true">&#x21bb;</span>
+        </button>
+      </div>
+    </section>
+
+    @if (message) {
+      <div class="message-box" [ngClass]="messageTone">{{ message }}</div>
+    }
+
+    @if (canManageAnnouncements) {
+      <section class="section-card">
+        <h2>{{ editingAnnouncementId ? t('editAnnouncement') : t('publishAnnouncement') }}</h2>
+        <p class="section-subtitle">{{ t('formSubtitle') }}</p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="announcement-title">{{ t('titleLabel') }}</label>
+            <input id="announcement-title" [(ngModel)]="form.title" [placeholder]="t('titlePlaceholder')" />
+          </div>
+
+          <div class="form-field">
+            <label for="announcement-category">{{ t('categoryLabel') }}</label>
+            <select id="announcement-category" [(ngModel)]="form.category">
+              @for (category of categories; track category) {
+                <option [value]="category">{{ formatCategory(category) }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="announcement-audience">{{ t('audienceLabel') }}</label>
+            <select id="announcement-audience" [(ngModel)]="form.audience">
+              @for (audience of audienceOptions; track audience) {
+                <option [value]="audience">{{ formatAudience(audience) }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="announcement-date">{{ t('publishedDate') }}</label>
+            <input id="announcement-date" type="date" [(ngModel)]="form.publishedDate" />
+          </div>
+
+          <div class="form-field full-span">
+            <label for="announcement-summary">{{ t('summaryLabel') }}</label>
+            <textarea id="announcement-summary" [(ngModel)]="form.summary" [placeholder]="t('summaryPlaceholder')"></textarea>
+          </div>
+
+          <div class="form-field full-span">
+            <label for="announcement-content">{{ t('detailsLabel') }}</label>
+            <textarea id="announcement-content" [(ngModel)]="form.content" [placeholder]="t('detailsPlaceholder')"></textarea>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="primary-btn" (click)="submitAnnouncement()">
+            {{ editingAnnouncementId ? t('updateAnnouncement') : t('publishAnnouncement') }}
+          </button>
+          @if (editingAnnouncementId) {
+            <button type="button" class="ghost-btn" (click)="cancelEdit()">{{ t('cancelEdit') }}</button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (loading) {
+      <div class="section-card loading-state">{{ t('loading') }}</div>
+    } @else if (!announcements.length) {
+      <div class="section-card empty-state">{{ t('empty') }}</div>
+    } @else {
+      <div class="page-grid announcement-grid">
+        @for (item of announcements; track item.id) {
+          <section class="section-card announcement-card">
+            <div class="announcement-meta">
+              <span>{{ formatCategory(item.category) }}</span>
+              <strong>{{ item.publishedDate | date: 'mediumDate' }}</strong>
+            </div>
+            <div class="announcement-audience">{{ formatAudience(item.audience) }}</div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.summary }}</p>
+            @if (item.content) {
+              <div class="announcement-content">{{ item.content }}</div>
+            }
+
+            @if (canManageAnnouncements) {
+              <div class="action-row">
+                <button type="button" class="ghost-btn" (click)="startEdit(item)">{{ t('edit') }}</button>
+                <button type="button" class="danger-btn" (click)="deleteAnnouncement(item)">{{ t('delete') }}</button>
+              </div>
+            }
+          </section>
+        }
+      </div>
+    }
+</div>
